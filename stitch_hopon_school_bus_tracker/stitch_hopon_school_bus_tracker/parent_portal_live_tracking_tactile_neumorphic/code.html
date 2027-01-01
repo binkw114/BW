@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;min-height:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.neu-flat{box-shadow:4px 4px 10px rgba(166,175,166,0.35),-4px -4px 10px rgba(255,255,255,0.9),inset 1px 1px 1.5px rgba(255,255,255,0.7);}.neu-float{box-shadow:6px 6px 14px rgba(166,175,166,0.45),-6px -6px 14px rgba(255,255,255,0.95),inset 1px 1px 2px rgba(255,255,255,0.8);}.neu-inset{box-shadow:inset 3px 3px 6px rgba(166,175,166,0.45),inset -3px -3px 6px rgba(255,255,255,0.85);}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "error": "#ba1a1a", "secondary": "#715c1f", "surface-container-low": "#f2f4f1", "on-surface-variant": "#404945", "outline-variant": "#bfc9c4", "primary-container": "#9dd6c5", "on-primary": "#ffffff", "surface-container-highest": "#e1e3e0", "primary-fixed-dim": "#99d2c1", "on-primary-fixed-variant": "#145043", "on-tertiary-fixed": "#390b0a", "surface-variant": "#e1e3e0", "tertiary": "#8c4c47", "secondary-container": "#fee095", "on-secondary-container": "#786224", "surface-dim": "#d8dbd8", "error-container": "#ffdad6", "inverse-on-surface": "#eff1ee", "surface-bright": "#f8faf7", "surface": "#f8faf7", "on-secondary": "#ffffff", "background": "#f8faf7", "inverse-surface": "#2e312f", "inverse-primary": "#99d2c1", "tertiary-container": "#ffb9b3", "on-error-container": "#93000a", "surface-container-high": "#e7e9e6", "surface-tint": "#30685a", "on-tertiary-fixed-variant": "#703531", "tertiary-fixed": "#ffdad6", "on-error": "#ffffff", "on-tertiary": "#ffffff", "secondary-fixed": "#fee095", "primary": "#30685a", "primary-fixed": "#b5eedd", "on-surface": "#191c1b", "on-primary-container": "#265e51", "surface-container": "#eceeeb", "surface-container-lowest": "#ffffff", "secondary-fixed-dim": "#e0c47c", "on-secondary-fixed": "#241a00", "on-primary-fixed": "#002019", "tertiary-fixed-dim": "#ffb3ad", "on-background": "#191c1b", "on-tertiary-container": "#81433f", "outline": "#707975", "on-secondary-fixed-variant": "#584407" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "space-md": "0.75rem", "space-lg": "1rem", "space-xs": "0.375rem", "space-3xl": "2rem", "gutter-mobile": "1rem", "space-xl": "1.25rem", "margin-mobile": "1rem", "margin-tablet": "2rem", "space-2xl": "1.5rem", "gutter-desktop": "2rem", "space-4xl": "2.5rem", "margin-desktop": "3rem", "space-2xs": "0.25rem", "gutter-tablet": "1.5rem", "space-sm": "0.5rem" }, "fontFamily": { "body-lg": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "display-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"] }, "fontSize": { "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }], "display-lg": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "display-sm": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface-container font-body-md text-body-md text-on-surface flex flex-col min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container/90 backdrop-blur-xl pt-safe"><div class="h-20 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="neu-flat bg-surface-container-low p-space-xs rounded-xl flex items-center justify-center min-w-[44px] min-h-[44px]"><img alt="Brand logo. - Primary color: #0f172a
+- Font: plusJakartaSans
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WAhRcmDpRk1_tc9mRiEIeAophauxA_SdUzt2POzz4x1bwpnjtyke1_U2qI_f4tTm5Q_tnRBBtigIhxqxJndIgi1yAq4kmOcvwObkgWbIqhUv707aZVv1YmlOLkcjAwD9awm7dqZU129B5ObhtysAO3ouYoLehlJ0b6Z4pvrC7QSF1nUAi0geXz-KDQDNdf62MZxLqUqr17XfWfj0GPCF3cPT3uauFUVRLeFP3MGF4-F-jBpAXEoDS14uo"/></div><div class="flex flex-col"><div class="flex items-center gap-space-2xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-tight">HopOn</span><span class="neu-flat bg-primary-container/40 text-on-primary-container text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">Safe</span></div><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Parent</span></div></div><div class="flex items-center gap-space-sm"><div class="neu-inset bg-surface-container-high/80 px-space-sm py-1 rounded-full flex items-center gap-1.5 h-8"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span></span><span class="font-label-sm text-label-sm text-primary font-bold tracking-wide uppercase">GPS Live</span></div><button aria-label="Parent profile" class="neu-flat bg-surface-container-low p-0.5 rounded-full flex items-center justify-center w-11 h-11 transition-all active:scale-95 active:neu-inset focus:outline-none" type="button"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VjXkpJn9b0sMObB1K6q36Taf917Rdqb9Rqcz3mgFLh6kIdWGqyUC7Ash2YrwM4cTBV4GVMXVA5pArEU9VJ-7BvfHOXOOoR8wqYH9DsNeue_a-_T1y_j2pLqMbmdZZ5wzZ4AsVjDeQzg1zZDDd9_wRqtWF4rjjLDwUhPTEBK66Oml1RNCCkL2z0oHR_xhP1DomeJrbF0Fah5kWvgHUnVWTMyZ4-nQlHiaQlYch707r2HpwzXKLJXGcFgeU"/></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-20 pb-28 px-space-lg bg-surface-container"><div class="flex flex-col w-full gap-space-xl">
+<!-- Child Switcher: Debossed recessed track with tactile rocker pills -->
+<section class="w-full">
+<div class="neu-inset bg-surface-container-high/60 p-space-2xs rounded-full flex items-center gap-space-2xs">
+<button class="flex-1 flex items-center justify-center gap-space-xs py-space-sm px-space-md rounded-full neu-float bg-primary-container text-on-primary-container transition-all duration-200 active:neu-inset active:scale-[0.98]" id="child-leo-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">face</span>
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-label-lg text-label-lg font-bold truncate">Leo</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0"></span>
+<span class="font-label-sm text-label-sm font-semibold opacity-90 truncate">Route 12B</span>
+</div>
+</button>
+<button class="flex-1 flex items-center justify-center gap-space-xs py-space-sm px-space-md rounded-full text-on-surface-variant transition-all duration-200 hover:neu-flat hover:text-on-surface active:neu-inset active:scale-[0.98]" id="child-maya-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">face_2</span>
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-label-lg text-label-lg font-medium truncate">Maya</span>
+<span class="font-label-sm text-label-sm text-outline truncate">2:40 PM</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Verified Boarding Status Alert: Styleguide Neumorphic Pill Alert -->
+<section class="w-full">
+<div class="neu-flat bg-surface-container-low rounded-full p-space-xs pl-space-sm pr-space-md flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="neu-float bg-primary-container text-on-primary-container w-9 h-9 rounded-full flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">Leo Boarded Safely</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">North Gate Point • 7:41 AM (RFID NFC)</span>
+</div>
+</div>
+<div class="neu-inset bg-surface-container-high/90 px-space-sm py-1 rounded-full shrink-0 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm font-bold text-primary tracking-wide">VERIFIED</span>
+</div>
+</div>
+</section>
+<!-- Arrival Countdown Hero Card with Circular Clay Gauge -->
+<section class="w-full neu-float bg-surface-container-low rounded-xl p-space-xl flex flex-col gap-space-lg relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="neu-inset bg-surface-container-high/80 p-1.5 rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Estimated Arrival</span>
+</div>
+<span class="neu-flat bg-surface-container px-space-sm py-0.5 rounded-full font-label-sm text-label-sm font-semibold text-on-surface-variant">Live Telemetry</span>
+</div>
+<div class="flex items-center justify-between gap-space-md">
+<!-- Big Numerical Gauge and Details -->
+<div class="flex flex-col gap-space-2xs min-w-0">
+<div class="flex items-baseline gap-space-2xs">
+<span class="font-display-lg text-display-lg text-on-surface font-bold tracking-tight">6</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">MIN</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium">Arriving ~7:52 AM</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">0.8 miles away • On scheduled pace</p>
+</div>
+<!-- Tactile Circular Progress Dial with Soft Mint Radial Glow -->
+<div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+<!-- Sunken Clay Well Outer Track -->
+<div class="absolute inset-0 rounded-full neu-inset bg-surface-container"></div>
+<!-- SVG Gauge -->
+<svg class="w-20 h-20 -rotate-90 transform relative z-10" viewbox="0 0 72 72">
+<circle cx="36" cy="36" fill="none" r="30" stroke="#d8dbd8" stroke-width="5"></circle>
+<circle class="transition-all duration-1000 ease-out" cx="36" cy="36" fill="none" r="30" stroke="#30685a" stroke-dasharray="188.5" stroke-dashoffset="48" stroke-linecap="round" stroke-width="5.5"></circle>
+</svg>
+<!-- Elevated Center Knob -->
+<div class="absolute inset-3 rounded-full neu-flat bg-surface-container-low flex flex-col items-center justify-center z-20">
+<span class="material-symbols-outlined text-primary text-[20px]">directions_bus</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface-variant">74%</span>
+</div>
+</div>
+</div>
+<!-- Micro Trip Milestones Strip -->
+<div class="neu-inset bg-surface-container-high/60 rounded-full p-1.5 flex items-center justify-between px-space-md">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Next: Maple Ave &amp; 4th</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-primary">~2 min</span>
+</div>
+</section>
+<!-- Live Bus Map Preview Card -->
+<section class="w-full neu-float bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">navigation</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Live Route 12B</h2>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="neu-flat bg-surface-container px-space-sm py-1 rounded-full font-label-sm text-label-sm text-on-surface-variant font-semibold">24 mph</span>
+<button aria-label="Center on bus" class="neu-flat bg-surface-container-low w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant transition-transform active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">my_location</span>
+</button>
+</div>
+</div>
+<!-- Map Viewport with Soft Clay Framing and Inset Boundary -->
+<div class="relative w-full h-56 rounded-lg overflow-hidden neu-inset bg-surface-container-high">
+<div class="w-full h-full bg-cover bg-center" data-location="West End Avenue and 79th Street, New York, NY" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuALngH19auYATH-N5F81Dc69e1Ui5aQkPkUo7hBQA4turZkIU65tAwxKuZrTwXv8ivXDnvw3q3TGT1UIa6VGjhrFcc92tqmsxOtmrJIUNadzqd8L63BhOz9UDApJyjyKo6x5aCqllTR0wytwVdk39z8EPUWeFxm_VZlZ3C793RrYNXwHgC2zRegsiWw0qNkhGLblQ68Ajdjj9MhrMkxdCq11efqlId79WbWvQ-rMy5sDZ96DqZnHM7G')"></div>
+<!-- Bus Marker Floating Clay Badge -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center pointer-events-none">
+<div class="neu-float bg-primary-container text-on-primary-container px-space-sm py-1 rounded-full flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] animate-bounce" style="font-variation-settings: 'FILL' 1;">directions_bus</span>
+<span class="font-label-sm text-label-sm font-bold">Bus #42</span>
+</div>
+<div class="w-2.5 h-2.5 bg-primary rotate-45 -mt-1 rounded-xs"></div>
+<div class="w-8 h-2 bg-on-surface/20 rounded-full blur-[2px] mt-0.5"></div>
+</div>
+<!-- Destination Soft Badge Overlay -->
+<div class="absolute top-space-sm left-space-sm z-20 neu-flat bg-surface-container-low/95 backdrop-blur-md px-space-sm py-1 rounded-full flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary text-[16px]">school</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Oak Creek Academy</span>
+</div>
+<!-- Live Speed & Distance HUD Bottom Glass/Clay Strip -->
+<div class="absolute bottom-space-sm inset-x-space-sm z-20 neu-flat bg-surface-container-low/95 backdrop-blur-md p-space-xs px-space-md rounded-full flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">near_me</span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Passing Elmwood Square</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-primary">GPS Accurate</span>
+</div>
+</div>
+</section>
+<!-- Quick Action Buttons: Styleguide Clay Extrusions -->
+<section class="w-full flex items-center gap-space-sm">
+<button class="flex-1 neu-float bg-primary-container text-on-primary-container py-space-sm px-space-xs rounded-full flex items-center justify-center gap-1.5 transition-all duration-150 active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">call</span>
+<span class="font-label-lg text-label-lg font-bold truncate">Call Sarah</span>
+</button>
+<button class="flex-1 neu-float bg-surface-container-low text-on-surface py-space-sm px-space-xs rounded-full flex items-center justify-center gap-1.5 transition-all duration-150 active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">chat</span>
+<span class="font-label-lg text-label-lg font-semibold truncate">Msg Bus</span>
+</button>
+<button aria-label="Share ETA link" class="neu-flat bg-surface-container-low text-on-surface-variant w-11 h-11 rounded-full flex items-center justify-center transition-all duration-150 active:neu-inset active:scale-95 shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]">ios_share</span>
+</button>
+</section>
+<!-- Stop Sequence & Progress Checkpoints -->
+<section class="w-full neu-flat bg-surface-container-low rounded-xl p-space-xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">alt_route</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Morning Route Checklist</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Stop 3 of 5</span>
+</div>
+<!-- Vertical Timeline with Sunken Groove -->
+<div class="relative flex flex-col gap-space-lg pl-space-md mt-space-xs">
+<!-- Recessed vertical rail line -->
+<div class="absolute left-[29px] top-3 bottom-3 w-1.5 neu-inset bg-surface-container rounded-full"></div>
+<!-- Stop 1: Finished -->
+<div class="relative flex items-start gap-space-md z-10">
+<div class="neu-flat bg-primary-container text-on-primary-container w-7 h-7 rounded-full flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="flex-1 flex items-center justify-between min-w-0 pt-0.5">
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Depot Departure</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Central Bus Depot Hub</span>
+</div>
+<span class="font-label-sm text-label-sm font-medium text-on-surface-variant shrink-0">7:15 AM</span>
+</div>
+</div>
+<!-- Stop 2: Finished (Leo's Boarding) -->
+<div class="relative flex items-start gap-space-md z-10">
+<div class="neu-flat bg-primary-container text-on-primary-container w-7 h-7 rounded-full flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="flex-1 flex items-center justify-between min-w-0 pt-0.5">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">North Gate Stop</span>
+<span class="neu-flat bg-primary-container/40 text-on-primary-container text-[10px] font-bold px-1.5 py-0.2 rounded-full uppercase">Leo</span>
+</div>
+<span class="font-body-sm text-body-sm text-primary font-medium">Boarded successfully</span>
+</div>
+<span class="font-label-sm text-label-sm font-medium text-on-surface-variant shrink-0">7:41 AM</span>
+</div>
+</div>
+<!-- Stop 3: Next Up (Current Active Stop) -->
+<div class="relative flex items-start gap-space-md z-10">
+<div class="neu-float bg-surface-container-low w-7 h-7 rounded-full flex items-center justify-center shrink-0">
+<div class="w-3 h-3 rounded-full bg-primary animate-ping"></div>
+</div>
+<div class="flex-1 neu-inset bg-surface-container-high/40 p-space-sm rounded-lg flex items-center justify-between min-w-0">
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-bold truncate">Maple Ave &amp; 4th</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Inbound passenger drop-off</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-primary shrink-0">~7:48 AM</span>
+</div>
+</div>
+<!-- Stop 4: Destination Ahead -->
+<div class="relative flex items-start gap-space-md z-10">
+<div class="neu-flat bg-surface-container w-7 h-7 rounded-full flex items-center justify-center shrink-0">
+<div class="w-2.5 h-2.5 rounded-full bg-outline-variant"></div>
+</div>
+<div class="flex-1 flex items-center justify-between min-w-0 pt-0.5">
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface-variant font-medium truncate">Oak Creek Academy</span>
+<span class="font-body-sm text-body-sm text-outline">Final Campus Unloading</span>
+</div>
+<span class="font-label-sm text-label-sm font-medium text-outline shrink-0">~7:55 AM</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Transit Crew Tactile Card -->
+<section class="w-full neu-float bg-surface-container-low rounded-xl p-space-xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">badge</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Assigned Care Crew</h3>
+</div>
+<div class="neu-flat bg-surface-container px-space-sm py-0.5 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">4.96</span>
+</div>
+</div>
+<!-- Crew Member Rows -->
+<div class="flex flex-col gap-space-sm">
+<!-- Bus Driver -->
+<div class="neu-flat bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative w-11 h-11 rounded-full neu-flat bg-surface-container p-0.5 shrink-0 overflow-hidden">
+<img class="w-full h-full rounded-full object-cover" data-alt="Close up portrait photo of Marcus Vance, a warm and professional middle-aged school bus driver with a friendly smile, clean uniform, daylight natural lighting, shallow depth of field, high resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyEwm10bG60LyQr1TnQ3AblLPW513_TAgWEnIhojwxMJY4VwngRefGU_P2iOJnSWHAPxcZw3XzQkLuoHtQOHr3_DAT2bSC-eyTRpI8sHMR-FCP_XoLl4EL931SBi2xLX1POhaJHyhtNWdcL5oLThNlvNvuZ5WHUN5e2AmDsW-Ry-W8GK1btS2IN0ncrXLU9AqTMh1gCOLGpALBmXw3o0m0cnCFRkKBVHwrSLkUuNzpnGiO1NQVBmKY"/>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface font-bold truncate">Marcus Vance</span>
+<span class="neu-inset bg-surface-container-high px-1.5 py-0.2 rounded-full font-label-sm text-label-sm text-on-surface-variant">Driver</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">8 yrs safe transit service</span>
+</div>
+</div>
+<button aria-label="Call Marcus Vance" class="neu-flat bg-surface-container-low w-9 h-9 rounded-full flex items-center justify-center text-primary transition-all active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">phone</span>
+</button>
+</div>
+<!-- Bus Attendant -->
+<div class="neu-flat bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative w-11 h-11 rounded-full neu-flat bg-surface-container p-0.5 shrink-0 overflow-hidden">
+<img class="w-full h-full rounded-full object-cover" data-alt="Portrait photo of Sarah Miller, a gentle and attentive student transit onboard attendant wearing a safety vest and warm sweater, smiling softly, bright outdoor morning lighting, soft focused background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAObnFURzt_H0kgNN_QDtb7jEEjyJt_y23A2xU1lhEvE1rhUHMYVvsqauKFJrUWuPjTowDJqyMXyO-XiuG6oKnYdBM391b0KKXq2uF1nTPJGUrzQIVYAYMoriZoZtopR5HOv453U7tbJPc0uQr62fl9oeE5E3SXbUV3ZK49a9N0i5KzCcmy3wengDOza9VkyQuugherw_9fhz17qz3DYUl7t3Z2aHGPsmaPVy1V-ytOf1CstgXVnYfc"/>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface font-bold truncate">Sarah Miller</span>
+<span class="neu-inset bg-surface-container-high px-1.5 py-0.2 rounded-full font-label-sm text-label-sm text-primary font-bold">Onboard</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">First Aid &amp; CPR Certified</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<button aria-label="Message Sarah Miller" class="neu-flat bg-surface-container-low w-9 h-9 rounded-full flex items-center justify-center text-primary transition-all active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">sms</span>
+</button>
+<button aria-label="Direct call Sarah Miller" class="neu-float bg-primary-container text-on-primary-container w-9 h-9 rounded-full flex items-center justify-center transition-all active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">phone_in_talk</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Incident Notice & Notification Preferences Switch Well -->
+<section class="w-full neu-flat bg-surface-container-low rounded-xl p-space-md flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="neu-inset bg-surface-container-high/70 w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[20px]">notifications_active</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">Proximity Vibrations</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Alert phone when bus is 500m away</span>
+</div>
+</div>
+<!-- Neumorphic Rocker Switch Button -->
+<button aria-checked="true" class="w-13 h-7 neu-inset bg-surface-container-high rounded-full p-0.5 flex items-center transition-all focus:outline-none" id="toggle-proximity" role="switch" type="button">
+<span class="w-6 h-6 rounded-full neu-float bg-primary-container translate-x-6 transition-transform duration-200 ease-out flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-on-primary-container text-[14px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</span>
+</button>
+</section>
+</div>
+<script>
+  (function initParentPortalInteractions() {
+    const toggle = document.getElementById('toggle-proximity');
+    if (toggle) {
+      let active = true;
+      toggle.addEventListener('click', () => {
+        active = !active;
+        toggle.setAttribute('aria-checked', active ? 'true' : 'false');
+        const knob = toggle.querySelector('span');
+        if (knob) {
+          if (active) {
+            knob.classList.remove('translate-x-0', 'bg-surface-container-lowest');
+            knob.classList.add('translate-x-6', 'bg-primary-container');
+            knob.innerHTML = '<span class="material-symbols-outlined text-on-primary-container text-[14px]" style="font-variation-settings: \'FILL\' 1;">check</span>';
+          } else {
+            knob.classList.remove('translate-x-6', 'bg-primary-container');
+            knob.classList.add('translate-x-0', 'bg-surface-container-lowest');
+            knob.innerHTML = '<span class="material-symbols-outlined text-outline text-[14px]">close</span>';
+          }
+        }
+      });
+    }
+
+    const leoBtn = document.getElementById('child-leo-btn');
+    const mayaBtn = document.getElementById('child-maya-btn');
+    if (leoBtn && mayaBtn) {
+      const selectChild = (selectedBtn, otherBtn) => {
+        selectedBtn.classList.remove('text-on-surface-variant', 'hover:neu-flat', 'hover:text-on-surface');
+        selectedBtn.classList.add('neu-float', 'bg-primary-container', 'text-on-primary-container');
+        
+        otherBtn.classList.remove('neu-float', 'bg-primary-container', 'text-on-primary-container');
+        otherBtn.classList.add('text-on-surface-variant', 'hover:neu-flat', 'hover:text-on-surface');
+      };
+      leoBtn.addEventListener('click', () => selectChild(leoBtn, mayaBtn));
+      mayaBtn.addEventListener('click', () => selectChild(mayaBtn, leoBtn));
+    }
+  })();
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe pointer-events-none px-space-md" data-active-classes="neu-float bg-primary-container text-on-primary-container font-semibold"><div class="pointer-events-auto neu-flat bg-surface-container-low/95 backdrop-blur-xl rounded-full mb-space-sm p-space-xs flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><a aria-current="page" class="flex-1 flex flex-col items-center justify-center gap-0.5 h-12 rounded-full transition-all active:scale-95 neu-float bg-primary-container text-on-primary-container font-semibold" data-path="parent" href="#"><span class="material-symbols-outlined text-[20px]">family_restroom</span><span class="font-label-sm text-label-sm leading-none">Parent</span></a><a class="flex-1 flex flex-col items-center justify-center gap-0.5 h-12 rounded-full text-on-surface-variant transition-all active:scale-95" data-path="attendant" href="#"><span class="material-symbols-outlined text-[20px]">checklist_rtl</span><span class="font-label-sm text-label-sm leading-none">Attendant</span></a><a class="flex-1 flex flex-col items-center justify-center gap-0.5 h-12 rounded-full text-on-surface-variant transition-all active:scale-95" data-path="admin" href="#"><span class="material-symbols-outlined text-[20px]">directions_bus</span><span class="font-label-sm text-label-sm leading-none">Admin</span></a><a class="flex-1 flex flex-col items-center justify-center gap-0.5 h-12 rounded-full text-on-surface-variant transition-all active:scale-95" data-path="demo-sim" href="#"><span class="material-symbols-outlined text-[20px]">smart_toy</span><span class="font-label-sm text-label-sm leading-none">Demo Sim</span></a></div></nav></body></html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;min-height:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.neu-flat{box-shadow:4px 4px 10px rgba(166,175,166,0.35),-4px -4px 10px rgba(255,255,255,0.9),inset 1px 1px 1.5px rgba(255,255,255,0.7);}.neu-float{box-shadow:6px 6px 14px rgba(166,175,166,0.45),-6px -6px 14px rgba(255,255,255,0.95),inset 1px 1px 2px rgba(255,255,255,0.8);}.neu-inset{box-shadow:inset 3px 3px 6px rgba(166,175,166,0.45),inset -3px -3px 6px rgba(255,255,255,0.85);}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "error": "#ba1a1a", "secondary": "#715c1f", "surface-container-low": "#f2f4f1", "on-surface-variant": "#404945", "outline-variant": "#bfc9c4", "primary-container": "#9dd6c5", "on-primary": "#ffffff", "surface-container-highest": "#e1e3e0", "primary-fixed-dim": "#99d2c1", "on-primary-fixed-variant": "#145043", "on-tertiary-fixed": "#390b0a", "surface-variant": "#e1e3e0", "tertiary": "#8c4c47", "secondary-container": "#fee095", "on-secondary-container": "#786224", "surface-dim": "#d8dbd8", "error-container": "#ffdad6", "inverse-on-surface": "#eff1ee", "surface-bright": "#f8faf7", "surface": "#f8faf7", "on-secondary": "#ffffff", "background": "#f8faf7", "inverse-surface": "#2e312f", "inverse-primary": "#99d2c1", "tertiary-container": "#ffb9b3", "on-error-container": "#93000a", "surface-container-high": "#e7e9e6", "surface-tint": "#30685a", "on-tertiary-fixed-variant": "#703531", "tertiary-fixed": "#ffdad6", "on-error": "#ffffff", "on-tertiary": "#ffffff", "secondary-fixed": "#fee095", "primary": "#30685a", "primary-fixed": "#b5eedd", "on-surface": "#191c1b", "on-primary-container": "#265e51", "surface-container": "#eceeeb", "surface-container-lowest": "#ffffff", "secondary-fixed-dim": "#e0c47c", "on-secondary-fixed": "#241a00", "on-primary-fixed": "#002019", "tertiary-fixed-dim": "#ffb3ad", "on-background": "#191c1b", "on-tertiary-container": "#81433f", "outline": "#707975", "on-secondary-fixed-variant": "#584407" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "space-md": "0.75rem", "space-lg": "1rem", "space-xs": "0.375rem", "space-3xl": "2rem", "gutter-mobile": "1rem", "space-xl": "1.25rem", "margin-mobile": "1rem", "margin-tablet": "2rem", "space-2xl": "1.5rem", "gutter-desktop": "2rem", "space-4xl": "2.5rem", "margin-desktop": "3rem", "space-2xs": "0.25rem", "gutter-tablet": "1.5rem", "space-sm": "0.5rem" }, "fontFamily": { "body-lg": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "display-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"] }, "fontSize": { "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }], "display-lg": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "display-sm": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-md": ["15px", { "lineHeight": "22px", "fontWeight": "400" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface-container font-body-md text-body-md text-on-surface flex flex-col min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container/90 backdrop-blur-xl pt-safe"><div class="h-20 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="neu-flat bg-surface-container-low p-space-xs rounded-xl flex items-center justify-center min-w-[44px] min-h-[44px]"><img alt="Brand logo. - Primary color: #0f172a
+- Font: plusJakartaSans
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WAhRcmDpRk1_tc9mRiEIeAophauxA_SdUzt2POzz4x1bwpnjtyke1_U2qI_f4tTm5Q_tnRBBtigIhxqxJndIgi1yAq4kmOcvwObkgWbIqhUv707aZVv1YmlOLkcjAwD9awm7dqZU129B5ObhtysAO3ouYoLehlJ0b6Z4pvrC7QSF1nUAi0geXz-KDQDNdf62MZxLqUqr17XfWfj0GPCF3cPT3uauFUVRLeFP3MGF4-F-jBpAXEoDS14uo"/></div><div class="flex flex-col"><div class="flex items-center gap-space-2xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-tight">HopOn</span><span class="neu-flat bg-primary-container/40 text-on-primary-container text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">Safe</span></div><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Admin</span></div></div><div class="flex items-center gap-space-sm"><div class="neu-inset bg-surface-container-high/80 px-space-sm py-1 rounded-full flex items-center gap-1.5 h-8"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span></span><span class="font-label-sm text-label-sm text-primary font-bold tracking-wide uppercase">GPS Live</span></div><button aria-label="Parent profile" class="neu-flat bg-surface-container-low p-0.5 rounded-full flex items-center justify-center w-11 h-11 transition-all active:scale-95 active:neu-inset focus:outline-none" type="button"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VjXkpJn9b0sMObB1K6q36Taf917Rdqb9Rqcz3mgFLh6kIdWGqyUC7Ash2YrwM4cTBV4GVMXVA5pArEU9VJ-7BvfHOXOOoR8wqYH9DsNeue_a-_T1y_j2pLqMbmdZZ5wzZ4AsVjDeQzg1zZDDd9_wRqtWF4rjjLDwUhPTEBK66Oml1RNCCkL2z0oHR_xhP1DomeJrbF0Fah5kWvgHUnVWTMyZ4-nQlHiaQlYch707r2HpwzXKLJXGcFgeU"/></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-20 pb-28 px-space-lg bg-surface-container"><div class="flex flex-col w-full space-y-space-xl">
+<!-- Cluster Header & Context Pill -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest font-semibold">Oakridge Unified District</span>
+</div>
+<span class="neu-flat bg-surface-container-low px-space-sm py-1 rounded-full font-label-sm text-label-sm text-primary font-bold">Shift A-09</span>
+</div>
+<div class="flex items-baseline justify-between">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight">Fleet Operations</h2>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">16 Buses Configured</span>
+</div>
+</div>
+<!-- Neumorphic Pill Filter Row -->
+<div class="flex items-center gap-space-sm overflow-x-auto pb-space-xs pt-1 no-scrollbar">
+<button class="neu-flat bg-primary-container text-on-primary-container px-space-lg py-space-sm rounded-full font-label-md text-label-md flex items-center gap-1.5 whitespace-nowrap transition-all active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">done_all</span>
+      All Clusters (16)
+    </button>
+<button class="neu-flat bg-surface-container-low text-on-surface-variant px-space-lg py-space-sm rounded-full font-label-md text-label-md flex items-center gap-1.5 whitespace-nowrap transition-all active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">bolt</span>
+      EV Electric (8)
+    </button>
+<button class="neu-flat bg-surface-container-low text-tertiary px-space-lg py-space-sm rounded-full font-label-md text-label-md flex items-center gap-1.5 whitespace-nowrap transition-all active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+      Exceptions (1)
+    </button>
+<button class="neu-flat bg-surface-container-low text-on-surface-variant px-space-lg py-space-sm rounded-full font-label-md text-label-md flex items-center gap-1.5 whitespace-nowrap transition-all active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">battery_charging_full</span>
+      Depot (2)
+    </button>
+</div>
+<!-- 2x2 Telemetry Grid (Embossed tactile tiles) -->
+<div class="grid grid-cols-2 gap-space-md">
+<!-- Active Fleet -->
+<div class="neu-flat bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between aspect-square">
+<div class="flex items-center justify-between">
+<div class="neu-inset bg-surface-container w-9 h-9 rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">directions_bus</span>
+</div>
+<span class="neu-flat bg-surface-container-lowest px-2 py-0.5 rounded-full font-label-sm text-label-sm text-primary font-bold">87.5%</span>
+</div>
+<div>
+<div class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold tracking-tight">14 <span class="text-on-surface-variant font-body-md text-body-md font-normal">/ 16</span></div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 font-medium">Active In Fleet</div>
+</div>
+</div>
+<!-- On-Time Rate -->
+<div class="neu-flat bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between aspect-square">
+<div class="flex items-center justify-between">
+<div class="neu-inset bg-surface-container w-9 h-9 rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+</div>
+<span class="neu-flat bg-primary-container text-on-primary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>1.4%
+        </span>
+</div>
+<div>
+<div class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold tracking-tight">94.8%</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 font-medium">On-Time Index</div>
+</div>
+</div>
+<!-- Live Pupils -->
+<div class="neu-flat bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between aspect-square">
+<div class="flex items-center justify-between">
+<div class="neu-inset bg-surface-container w-9 h-9 rounded-full flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">group</span>
+</div>
+<span class="neu-inset bg-surface-container-high px-2 py-0.5 rounded-full font-label-sm text-label-sm text-on-surface-variant font-medium">Live</span>
+</div>
+<div>
+<div class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold tracking-tight">342</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 font-medium">Pupils In Transit</div>
+</div>
+</div>
+<!-- Delay Alert -->
+<div class="neu-flat bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between aspect-square">
+<div class="flex items-center justify-between">
+<div class="neu-inset bg-surface-container w-9 h-9 rounded-full flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">traffic</span>
+</div>
+<span class="neu-flat bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold">+12m</span>
+</div>
+<div>
+<div class="font-headline-lg-mobile text-headline-lg-mobile text-tertiary font-bold tracking-tight">1 Route</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 font-medium">Route 07C Delay</div>
+</div>
+</div>
+</div>
+<!-- Sector Dial & Fleet Bearing Gauge (Level 1 Embossed Physical Instrument) -->
+<div class="neu-flat bg-surface-container-low rounded-xl p-space-xl flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="neu-inset bg-surface-container p-2 rounded-full text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Sector Telemetry</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Oakridge West &amp; River Basin</p>
+</div>
+</div>
+<div class="neu-inset bg-surface-container-high px-space-sm py-1 rounded-full flex items-center gap-1 text-primary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm font-semibold">12 RTK Satellites</span>
+</div>
+</div>
+<!-- Concentric Soft Clay Dial -->
+<div class="flex items-center justify-center py-space-sm">
+<div class="neu-float bg-surface-container w-48 h-48 rounded-full flex items-center justify-center relative p-3">
+<!-- Debossed inner track -->
+<div class="neu-inset bg-surface-container-low w-full h-full rounded-full flex items-center justify-center relative">
+<!-- Compass ticks SVG -->
+<svg class="absolute inset-0 w-full h-full p-2 text-outline-variant" fill="none" stroke="currentColor" viewbox="0 0 100 100">
+<line stroke-linecap="round" stroke-width="2" x1="50" x2="50" y1="4" y2="10"></line>
+<line stroke-linecap="round" stroke-width="2" x1="50" x2="50" y1="90" y2="96"></line>
+<line stroke-linecap="round" stroke-width="2" x1="4" x2="10" y1="50" y2="50"></line>
+<line stroke-linecap="round" stroke-width="2" x1="90" x2="96" y1="50" y2="50"></line>
+<circle cx="50" cy="50" opacity="0.6" r="40" stroke="currentColor" stroke-dasharray="2 6" stroke-width="1.2"></circle>
+</svg>
+<!-- Tactile Center Knob with Needle Bearing (260° WSW) -->
+<div class="neu-flat bg-surface-container-lowest w-24 h-24 rounded-full flex flex-col items-center justify-center text-center z-10">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Bearing</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">260°</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">WSW Sector</span>
+</div>
+<!-- Compass Needle Indicator pointing 260 deg -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none transform -rotate-[100deg]">
+<div class="w-1 h-20 bg-gradient-to-t from-transparent via-primary/50 to-primary rounded-full mb-16"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Cluster Speed & Efficiency Sub-metrics -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<div class="neu-inset bg-surface-container-high/60 rounded-xl p-space-md text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Avg Fleet Speed</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">21.4 <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">mph</span></span>
+</div>
+<div class="neu-inset bg-surface-container-high/60 rounded-xl p-space-md text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Avg Battery SOC</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">81.2%</span>
+</div>
+</div>
+</div>
+<!-- Active Transit Advisory: Styled after the Styleguide Warning Alert -->
+<div class="neu-flat bg-secondary-container/30 rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-start gap-space-md">
+<!-- Tactile Raised Coral/Amber Icon Node -->
+<div class="neu-flat bg-secondary-container w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[22px]">error</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Route 07C Congestion</span>
+<span class="neu-inset bg-surface-container-high px-2 py-0.5 rounded-full font-label-sm text-label-sm text-tertiary font-bold">+12 Min</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+          Water main maintenance on Grand Ave &amp; 4th St. Driver Vance is rerouting via Elm Corridor.
+        </p>
+</div>
+</div>
+<!-- Advisory Actions in soft clay styling -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<button class="neu-flat bg-surface-container-lowest text-on-surface px-space-md py-space-sm rounded-full font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">alt_route</span>
+        Detour Map
+      </button>
+<button class="neu-flat bg-secondary-container text-on-secondary-container px-space-md py-space-sm rounded-full font-label-md text-label-md flex items-center justify-center gap-1.5 font-bold transition-all active:neu-inset active:scale-95" type="button">
+<span class="material-symbols-outlined text-[16px]">call</span>
+        Call Vance
+      </button>
+</div>
+</div>
+<!-- Active Route Manifests (Tactile Stacked Cards) -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between px-space-2xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Live Manifests</h3>
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">Real-Time Sync</span>
+</div>
+<!-- Route Item 1: Route 12B -->
+<div class="neu-flat bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-md">
+<div class="neu-flat bg-primary-container text-on-primary-container w-11 h-11 rounded-xl flex items-center justify-center font-headline-sm text-headline-sm font-bold">
+            12B
+          </div>
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">East Hills Express</h4>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-0.5">
+<span class="material-symbols-outlined text-[15px]">person</span>
+<span class="font-label-sm text-label-sm">Driver Marcus Chen • 28 Pupils</span>
+</div>
+</div>
+</div>
+<span class="neu-flat bg-primary-container/50 text-on-primary-container px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> On Time
+        </span>
+</div>
+<!-- Recessed Progress Channel -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Stop 7 of 11 (Pinewood Elementary)</span>
+<span class="font-bold text-on-surface">64%</span>
+</div>
+<div class="neu-inset bg-surface-container-high h-2.5 rounded-full overflow-hidden p-0.5">
+<div class="bg-primary h-full rounded-full w-[64%] transition-all"></div>
+</div>
+</div>
+</div>
+<!-- Route Item 2: Route 04A -->
+<div class="neu-flat bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-md">
+<div class="neu-flat bg-surface-container-lowest text-primary w-11 h-11 rounded-xl flex items-center justify-center font-headline-sm text-headline-sm font-bold">
+            04A
+          </div>
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">West Ridge Feeder</h4>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-0.5">
+<span class="material-symbols-outlined text-[15px]">person</span>
+<span class="font-label-sm text-label-sm">Driver Elena Rostova • 31 Pupils</span>
+</div>
+</div>
+</div>
+<span class="neu-flat bg-primary-container/50 text-on-primary-container px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> On Time
+        </span>
+</div>
+<!-- Recessed Progress Channel -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Stop 9 of 10 (Summit High)</span>
+<span class="font-bold text-on-surface">90%</span>
+</div>
+<div class="neu-inset bg-surface-container-high h-2.5 rounded-full overflow-hidden p-0.5">
+<div class="bg-primary h-full rounded-full w-[90%] transition-all"></div>
+</div>
+</div>
+</div>
+<!-- Route Item 3: Route 07C (Delayed) -->
+<div class="neu-flat bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-md">
+<div class="neu-flat bg-tertiary-container text-on-tertiary-container w-11 h-11 rounded-xl flex items-center justify-center font-headline-sm text-headline-sm font-bold">
+            07C
+          </div>
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Downtown Shuttle</h4>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-0.5">
+<span class="material-symbols-outlined text-[15px]">person</span>
+<span class="font-label-sm text-label-sm">Driver Vance Sterling • 22 Pupils</span>
+</div>
+</div>
+</div>
+<span class="neu-flat bg-tertiary-container text-on-tertiary-container px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> +12m Delay
+        </span>
+</div>
+<!-- Recessed Progress Channel with Coral Warning Fill -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Stop 3 of 8 (Oakridge Middle)</span>
+<span class="font-bold text-tertiary">38%</span>
+</div>
+<div class="neu-inset bg-surface-container-high h-2.5 rounded-full overflow-hidden p-0.5">
+<div class="bg-tertiary h-full rounded-full w-[38%] transition-all"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Standby Substitute Drivers Section -->
+<div class="neu-flat bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Standby Substitutes</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Certified Class-B Drivers On Site</p>
+</div>
+<span class="neu-inset bg-surface-container-high px-space-sm py-1 rounded-full font-label-sm text-label-sm text-primary font-bold">3 Ready</span>
+</div>
+<div class="flex items-center gap-space-sm overflow-x-auto pb-space-2xs no-scrollbar">
+<!-- Substitute 1 -->
+<div class="neu-flat bg-surface-container-lowest rounded-full py-1.5 px-3 flex items-center gap-2 flex-shrink-0">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-on-surface font-label-sm text-label-sm">
+          AH
+        </div>
+<div class="flex flex-col pr-1">
+<span class="font-label-md text-label-md font-semibold text-on-surface leading-tight">A. Harper</span>
+<span class="font-label-sm text-label-sm text-primary leading-tight">EV Certified</span>
+</div>
+</div>
+<!-- Substitute 2 -->
+<div class="neu-flat bg-surface-container-lowest rounded-full py-1.5 px-3 flex items-center gap-2 flex-shrink-0">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-on-surface font-label-sm text-label-sm">
+          DK
+        </div>
+<div class="flex flex-col pr-1">
+<span class="font-label-md text-label-md font-semibold text-on-surface leading-tight">D. Kowalski</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">All-Routes</span>
+</div>
+</div>
+<!-- Substitute 3 -->
+<div class="neu-flat bg-surface-container-lowest rounded-full py-1.5 px-3 flex items-center gap-2 flex-shrink-0">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-on-surface font-label-sm text-label-sm">
+          SJ
+        </div>
+<div class="flex flex-col pr-1">
+<span class="font-label-md text-label-md font-semibold text-on-surface leading-tight">S. Jenkins</span>
+<span class="font-label-sm text-label-sm text-primary leading-tight">EV Certified</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Administrative Main CTA Button (Pill soft mint primary button with dual rim highlight) -->
+<div class="pt-space-xs pb-space-sm">
+<button class="neu-float bg-primary-container text-on-primary-container w-full py-4 rounded-full font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 transition-all active:neu-inset active:scale-[0.98] shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)]" type="button">
+<span class="material-symbols-outlined text-[20px]">campaign</span>
+      Broadcast District Fleet Alert
+    </button>
+</div>
+</div></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe pointer-events-none px-space-md" data-active-classes="neu-float bg-primary-container text-on-primary-container font-semibold"><div class="pointer-events-auto neu-flat bg-surface-container-low/95 backdrop-blur-xl rounded-full mb-space-sm p-space-xs flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><a class="flex-1 flex flex-col items-center justify-center gap-0.5 h-12 rounded-full text-on-surface-variant transition-all active:scale-95" data-path="parent" href="#"><span class="material-symbols-outlined text-[20px]">family_restroom</span><span class="font-label-sm text-label-sm leading-none">Parent</span></a><a class="flex-1 flex flex-col items-center justify-center gap-0.5 h-12 rounded-full text-on-surface-variant transition-all active:scale-95" data-path="attendant" href="#"><span class="material-symbols-outlined text-[20px]">checklist_rtl</span><span class="font-label-sm text-label-sm leading-none">Attendant</span></a><a aria-current="page" class="flex-1 flex flex-col items-center justify-center gap-0.5 h-12 rounded-full transition-all active:scale-95 neu-float bg-primary-container text-on-primary-container font-semibold" data-path="admin" href="#"><span class="material-symbols-outlined text-[20px]">directions_bus</span><span class="font-label-sm text-label-sm leading-none">Admin</span></a><a class="flex-1 flex flex-col items-center justify-center gap-0.5 h-12 rounded-full text-on-surface-variant transition-all active:scale-95" data-path="demo-sim" href="#"><span class="material-symbols-outlined text-[20px]">smart_toy</span><span class="font-label-sm text-label-sm leading-none">Demo Sim</span></a></div></nav></body></html>

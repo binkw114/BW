@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 240" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="500" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#eff6ff" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#dbeafe" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#f8fafc" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="roadGrad" x1="0" y1="120" x2="500" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#2563eb" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="500" height="240" fill="url(#bgGrad)" />
+
+  <!-- Subtle City Skyline Silhouette -->
+  <path d="M 0 160 L 30 160 L 30 145 L 55 145 L 55 160 L 90 160 L 90 135 L 110 135 L 110 120 L 135 120 L 135 160 L 170 160 L 170 140 L 195 140 L 195 160 L 240 160 L 240 130 L 265 130 L 265 160 L 310 160 L 310 115 L 340 115 L 340 160 L 380 160 L 380 135 L 410 135 L 410 160 L 460 160 L 460 142 L 500 142 L 500 240 L 0 240 Z" fill="#93c5fd" fill-opacity="0.18" />
+
+  <!-- Winding Highway / Bus Route Ribbon -->
+  <path d="M -20 200 C 120 210, 180 140, 320 170 C 420 190, 460 130, 520 150" stroke="url(#roadGrad)" stroke-width="28" stroke-linecap="round" fill="none" />
+  <path d="M -20 200 C 120 210, 180 140, 320 170 C 420 190, 460 130, 520 150" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="8 6" stroke-linecap="round" fill="none" opacity="0.75" />
+
+  <!-- Geometric Decorative Floating Orbs -->
+  <circle cx="430" cy="50" r="45" fill="#3b82f6" fill-opacity="0.06" />
+  <circle cx="460" cy="70" r="22" fill="#60a5fa" fill-opacity="0.1" />
+  <circle cx="360" cy="30" r="14" fill="#93c5fd" fill-opacity="0.12" />
+
+  <!-- Subtle Navigation Waypoint Pin -->
+  <g transform="translate(390, 75) scale(0.7)" opacity="0.35">
+    <circle cx="16" cy="16" r="14" fill="#2563eb" />
+    <circle cx="16" cy="16" r="6" fill="#ffffff" />
+  </g>
+</svg>
