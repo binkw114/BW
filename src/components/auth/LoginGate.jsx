@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useFleet } from '../../contexts/FleetContext';
-import { Lock, User, ArrowRight } from 'lucide-react';
+import { Lock, User, Building2, ArrowRight } from 'lucide-react';
 
 export default function LoginGate() {
   const { signIn } = useFleet();
+  const [schoolCode, setSchoolCode] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -13,10 +14,10 @@ export default function LoginGate() {
     e.preventDefault();
     setError('');
     setSubmitting(true);
-    const res = await signIn(identifier, password);
+    const res = await signIn(identifier, password, schoolCode);
     setSubmitting(false);
     if (!res.ok) {
-      setError(res.error || 'Invalid credentials. Please check your Reg No / Email and password.');
+      setError(res.error || 'Invalid credentials. Please check your School Code, Reg No / Email, and password.');
     }
   };
 
@@ -69,6 +70,23 @@ export default function LoginGate() {
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>
+              School Code <span style={{ fontWeight: 400, color: '#94A3B8' }}>(optional for email / HQ login)</span>
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 12px', borderRadius: '14px', border: '1px solid #E2E8F0', background: '#F8FAFC' }}>
+              <Building2 size={16} color="#64748B" />
+              <input
+                type="text"
+                value={schoolCode}
+                onChange={(e) => setSchoolCode(e.target.value.toUpperCase())}
+                placeholder="e.g. DPS-DWK"
+                autoComplete="organization"
+                style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', fontSize: '14px', color: '#111111', letterSpacing: '0.02em' }}
+              />
+            </div>
+          </label>
+
           <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <span style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>Student Reg No or School Email</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 12px', borderRadius: '14px', border: '1px solid #E2E8F0', background: '#F8FAFC' }}>

@@ -32,6 +32,7 @@ export default function Header({ page, onNavigate }) {
     toggleShift,
     fleetMeta,
     liveBusCount,
+    school,
     user,
     logout
   } = useFleet();
@@ -43,9 +44,12 @@ export default function Header({ page, onNavigate }) {
   const isAttendant = currentRole === 'teacher';
   const isAdmin = currentRole === 'admin';
   const isSimulator = currentRole === 'simulator';
+  const isSuperAdmin = currentRole === 'super_admin';
 
   const greetingTime = activeShift === 'morning' ? 'Good morning' : 'Good afternoon';
-  const displayName = isParent
+  const displayName = isSuperAdmin
+    ? (user?.name || 'BusWink° HQ')
+    : isParent
     ? 'Priya Sharma'
     : isAttendant
     ? 'Rajesh Kumar'
@@ -76,6 +80,12 @@ export default function Header({ page, onNavigate }) {
         { id: 'roster', label: 'Students', icon: Users, action: () => onNavigate('roster') },
         { id: 'fleet', label: 'Fleet Radar', icon: Radio, isCenter: true, action: () => onNavigate('fleet') },
         { id: 'staff', label: 'Duty', icon: ClipboardCheck, action: () => onNavigate('staff') },
+        { id: 'settings', label: 'Settings', icon: Settings, action: () => onNavigate('settings') }
+      ]
+    : isSuperAdmin
+    ? [
+        { id: 'overview', label: 'HQ Console', icon: Home, isCenter: true, action: () => onNavigate('overview') },
+        { id: 'workspaces', label: 'Menu', icon: LayoutGrid, action: () => setDrawerOpen(true) },
         { id: 'settings', label: 'Settings', icon: Settings, action: () => onNavigate('settings') }
       ]
     : [
@@ -255,6 +265,25 @@ export default function Header({ page, onNavigate }) {
               </div>
               {isSimulator && <Check size={17} className="workspace-check" />}
             </button>
+
+            <button
+              type="button"
+              className={`workspace-card ${isSuperAdmin ? 'is-selected' : ''}`}
+              onClick={() => {
+                setCurrentRole('super_admin');
+                onNavigate('overview');
+                setDrawerOpen(false);
+              }}
+            >
+              <div className="workspace-card-icon">
+                <LayoutGrid size={18} />
+              </div>
+              <div className="workspace-card-text">
+                <strong>Super Admin HQ</strong>
+                <small>Multi-school onboarding &amp; CSV import</small>
+              </div>
+              {isSuperAdmin && <Check size={17} className="workspace-check" />}
+            </button>
           </div>
         </div>
         )}
@@ -305,8 +334,31 @@ export default function Header({ page, onNavigate }) {
             </span>
           </div>
           <small style={{ display: 'block', fontSize: '11px', color: '#8E8E8A', marginTop: '4px' }}>
-            {user?.name ? `${user.name} · ` : ''}DPS Dwarka Fleet Control v2.4 · BusWink°
+            {user?.name ? `${user.name} · ` : ''}{school?.name || 'DPS Dwarka'} Fleet Control v2.4 · BusWink°
           </small>
+          {user?.role === 'super_admin' && !isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setDrawerOpen(false);
+                onNavigate('overview', 'super_admin');
+              }}
+              style={{
+                marginTop: '10px',
+                width: '100%',
+                padding: '9px 12px',
+                borderRadius: '10px',
+                border: '1px solid #111111',
+                background: '#111111',
+                color: '#FFFFFF',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer'
+              }}
+            >
+              Return to Super Admin HQ
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {

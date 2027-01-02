@@ -13,6 +13,7 @@ import {
   applyRescueBusTakeover
 } from '../contexts/FleetContext';
 import { normalizeLoginEmail, getOfflineQueue, enqueueOfflineWrite, clearOfflineQueue } from './buswinkApi';
+import { parseRosterCsv, normalizeSchoolCode, escapeCsvCell, SAMPLE_ROSTER_CSV } from './csvImport';
 import { parseHashPage } from '../App';
 
 describe('motionEngine geospatial helpers', () => {
@@ -89,10 +90,59 @@ describe('fleet state transitions', () => {
     expect(MAX_NOTIFICATIONS).toBe(50);
   });
 
-  it('normalizes school Reg No and email login identifiers cleanly', () => {
+  it('normalizes school Reg No, School Code, and email login identifiers cleanly', () => {
     expect(normalizeLoginEmail('STU-9921')).toBe('stu-9921@buswink.school');
+    expect(normalizeLoginEmail('STU-9921', 'DPS-DWK')).toBe('stu-9921.dps-dwk@buswink.school');
+    expect(normalizeLoginEmail('STU-9921', 'SXA-BLR')).toBe('stu-9921.sxa-blr@buswink.school');
+    expect(normalizeLoginEmail('founder@buswink.app', 'DPS-DWK')).toBe('founder@buswink.app');
     expect(normalizeLoginEmail('  Parent@DPS.edu ')).toBe('parent@dps.edu');
     expect(normalizeLoginEmail('')).toBe('');
+  });
+
+  it('parses student roster CSV with quoted commas and validates bad rows', () => {
+    expect(normalizeSchoolCode(' sxa blr! ')).toBe('SXABLR');
+    expect(normalizeSchoolCode('dps-dwk')).toBe('DPS-DWK');
+
+    const sampleRes = parseRosterCsv(SAMPLE_ROSTER_CSV, 'school-sxa');
+    expect(sampleRes.errors).toEqual([]);
+    expect(sampleRes.students).toHaveLength(2);
+    expect(sampleRes.students[0]).toMatchObject({
+      name: 'Riya Sharma',
+      busId: 'bus-04',
+      accessKey: 'STU-4011',
+      schoolId: 'school-sxa'
+    });
+
+    const dirtyCsv = [
+      'Student,Grade,Bus,Stop,RegNo',
+      '"Sharma, Kabir",Grade 5-B,12,"Sector 12, Gate 2",STU-8801',
+      ',Grade 3-A,Bus 04,Stop 1,STU-8802'
+    ].join('\n');
+    const dirtyRes = parseRosterCsv(dirtyCsv, 'school-sxa');
+    expect(dirtyRes.students).toHaveLength(1);
+    expect(dirtyRes.students[0].name).toBe('Sharma, Kabir');
+    expect(dirtyRes.students[0].stopName).toBe('Sector 12, Gate 2');
+    expect(dirtyRes.students[0].busId).toBe('bus-12');
+    expect(dirtyRes.errors).toHaveLength(1);
+    expect(dirtyRes.errors[0]).toContain('Row 3');
+
+    expect(parseRosterCsv('Grade,Bus\n5-A,04').errors[0]).toContain('Missing required');
+
+    // Short rows without bus column value must not throw, and duplicate RegNos are rejected
+    const edgeCsv = [
+      'Student,Grade,Bus,RegNo',
+      'Ananya Rao,Grade 2-A',
+      'Aarav A,Grade 4-A,Bus 04,STU-9999',
+      'Aarav Dup,Grade 4-A,Bus 04,STU-9999'
+    ].join('\n');
+    const edgeRes = parseRosterCsv(edgeCsv, 'school-sxa');
+    expect(edgeRes.students).toHaveLength(2);
+    expect(edgeRes.students[0].busId).toBe('bus-04');
+    expect(edgeRes.errors[0]).toContain('duplicate RegNo');
+
+    // Formula injection neutralization preserves phone numbers
+    expect(escapeCsvCell('=CMD()')).toBe('"\'=CMD()"');
+    expect(escapeCsvCell('+91 98111 22334')).toBe('"+91 98111 22334"');
   });
 
   it('requires 2 consecutive pings within 500m before firing arrival alert and throttles GPS to 5s', () => {

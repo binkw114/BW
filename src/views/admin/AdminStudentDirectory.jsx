@@ -1,12 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFleet } from '../../contexts/FleetContext';
-import { Bus, Search, ArrowLeft, Download, Phone, ChevronDown } from 'lucide-react';
+import { Bus, Search, ArrowLeft, Download, Upload, Phone, ChevronDown } from 'lucide-react';
+import { parseRosterCsv, escapeCsvCell } from '../../services/csvImport';
 
 export default function AdminStudentDirectory({ onNavigate }) {
-  const { students, fleetMeta: fleet, school } = useFleet();
+  const { students: allStudents, fleetMeta: fleet, school, activeSchoolId, importStudents } = useFleet();
+  const students = useMemo(
+    () => allStudents.filter((s) => !s.schoolId || s.schoolId === activeSchoolId),
+    [allStudents, activeSchoolId]
+  );
   const [query, setQuery] = useState('');
   const [feedback, setFeedback] = useState('');
   const [selectedRouteFilter, setSelectedRouteFilter] = useState('ALL');
+  const csvInputRef = useRef(null);
   const [expandedRoutes, setExpandedRoutes] = useState({
     'bus-04': true,
     'bus-12': true,
@@ -50,7 +56,7 @@ export default function AdminStudentDirectory({ onNavigate }) {
       ['Student', 'Grade', 'Route', 'Bus', 'Pickup Stop', 'Status', 'Guardian Phone'],
       ...students.map((s) => [s.name, s.grade, s.routeName || 'Dwarka Corridor', s.busNumber, s.stopName, s.status, s.parentPhone])
     ];
-    const csv = rows.map((r) => r.map((val) => `"${String(val).replaceAll('"', '""')}"`).join(',')).join('\r\n');
+    const csv = rows.map((r) => r.map(escapeCsvCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url;
@@ -58,6 +64,26 @@ export default function AdminStudentDirectory({ onNavigate }) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setFeedback('Route-wise student roster downloaded');
+  };
+
+  const handleCsvUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const { students: parsed, errors } = parseRosterCsv(text, activeSchoolId);
+      if (!parsed.length) {
+        setFeedback(errors[0] || 'No valid students found in CSV.');
+      } else {
+        const res = await importStudents(parsed);
+        setFeedback(
+          `Imported ${res.count} students from CSV${errors.length ? ` (${errors.length} rows skipped)` : ''}.`
+        );
+      }
+    } catch {
+      setFeedback('Could not read CSV file.');
+    }
+    e.target.value = '';
   };
 
   const normalized = query.toLowerCase();
@@ -76,15 +102,27 @@ export default function AdminStudentDirectory({ onNavigate }) {
           <ArrowLeft size={17} />
         </button>
         <span className="tally-subnav-title">Students</span>
-        <button
-          type="button"
-          onClick={exportRoster}
-          className="tally-circle-btn"
-          title="Export student roster CSV"
-          aria-label="Export student roster CSV"
-        >
-          <Download size={16} />
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <input ref={csvInputRef} type="file" accept=".csv,text/csv" onChange={handleCsvUpload} style={{ display: 'none' }} />
+          <button
+            type="button"
+            onClick={() => csvInputRef.current?.click()}
+            className="tally-circle-btn"
+            title="Import students from CSV"
+            aria-label="Import students from CSV"
+          >
+            <Upload size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={exportRoster}
+            className="tally-circle-btn"
+            title="Export student roster CSV"
+            aria-label="Export student roster CSV"
+          >
+            <Download size={16} />
+          </button>
+        </div>
       </nav>
 
       <div className="tally-split-headline">

@@ -26,8 +26,23 @@ import {
   getCurrentAuthSession,
   onAuthChange,
   sendBackgroundNotification,
-  clearOfflineQueue
+  clearOfflineQueue,
+  fetchSchools,
+  createSchoolRecord,
+  updateSchoolStatus,
+  bulkUpsertStudents
 } from '../services/buswinkApi';
+import { normalizeSchoolCode } from '../services/csvImport';
+
+const DEFAULT_SCHOOLS = [
+  {
+    id: 'school-dps-dwk',
+    code: 'DPS-DWK',
+    name: MOCK_SCHOOL.name || 'DPS Dwarka',
+    city: 'New Delhi',
+    status: 'ACTIVE'
+  }
+];
 
 export const MAX_NOTIFICATIONS = 50;
 export const GPS_SYNC_INTERVAL_MS = 5000;
@@ -127,17 +142,19 @@ export function FleetProvider({ children }) {
     let active = true;
     getCurrentAuthSession().then((profile) => {
       if (!active) return;
-      if (profile) {
+      if (profile && !profile.schoolPaused) {
         setUser(profile);
         setCurrentRole(profile.role);
+        if (profile.schoolId) setActiveSchoolId(profile.schoolId);
       }
       setAuthLoading(false);
     });
     const unsub = onAuthChange((profile) => {
       if (!active) return;
-      if (profile) {
+      if (profile && !profile.schoolPaused) {
         setUser(profile);
         setCurrentRole(profile.role);
+        if (profile.schoolId) setActiveSchoolId(profile.schoolId);
       } else if (!import.meta.env.DEV) {
         setUser(null);
       }
@@ -160,11 +177,12 @@ export function FleetProvider({ children }) {
     }
   };
 
-  const signIn = async (identifier, password) => {
-    const res = await signInWithSchoolAccount(identifier, password);
+  const signIn = async (identifier, password, schoolCode = '') => {
+    const res = await signInWithSchoolAccount(identifier, password, schoolCode);
     if (res.ok && res.user) {
       setUser(res.user);
       setCurrentRole(res.user.role);
+      if (res.user.schoolId) setActiveSchoolId(res.user.schoolId);
     }
     return res;
   };
@@ -172,6 +190,11 @@ export function FleetProvider({ children }) {
   const logout = () => {
     stopLiveGps();
     setUser(null);
+    setCurrentRole('parent');
+    setSchools(DEFAULT_SCHOOLS);
+    setActiveSchoolId('school-dps-dwk');
+    setStudents(MOCK_STUDENTS);
+    setStaff(MOCK_STAFF);
     signOutSchoolAccount();
     clearOfflineQueue();
     try {
@@ -179,6 +202,7 @@ export function FleetProvider({ children }) {
       localStorage.removeItem('hopon_students_data');
       localStorage.removeItem('hopon_staff_data');
       localStorage.removeItem('hopon_preferences');
+      localStorage.removeItem('buswink_schools_data');
     } catch (e) {
       console.error(e);
     }
@@ -192,6 +216,77 @@ export function FleetProvider({ children }) {
   // Fleet & Trip State with LocalStorage Persistence
   const [fleet, setFleet] = useState(MOCK_FLEET);
   const [stops, setStops] = useState(MOCK_STOPS);
+  const [schools, setSchools] = useState(() => {
+    try {
+      const saved = localStorage.getItem('buswink_schools_data');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_SCHOOLS;
+    } catch {
+      return DEFAULT_SCHOOLS;
+    }
+  });
+  const [activeSchoolId, setActiveSchoolId] = useState('school-dps-dwk');
+
+  useEffect(() => {
+    try { localStorage.setItem('buswink_schools_data', JSON.stringify(schools)); } catch { /* ignore */ }
+  }, [schools]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !isAuthenticated) return;
+    let active = true;
+    fetchSchools().then((rows) => {
+      if (!active || !rows?.length) return;
+      setSchools(rows);
+      setActiveSchoolId((prev) => (rows.some((r) => r.id === prev) ? prev : rows[0].id));
+    });
+    return () => { active = false; };
+  }, [isAuthenticated, user?.id]);
+
+  const activeSchool = schools.find((s) => s.id === activeSchoolId) || schools[0] || MOCK_SCHOOL;
+
+  const addSchool = async ({ name, code, city = '' }) => {
+    const cleanName = String(name || '').trim();
+    const cleanCode = normalizeSchoolCode(code);
+    if (!cleanName) return { ok: false, error: 'School name is required.' };
+    if (cleanCode.length < 2 || cleanCode.length > 20) {
+      return { ok: false, error: 'School code must be 2–20 letters, numbers, or dashes (e.g. DPS-DWK).' };
+    }
+    if (schools.some((s) => s.code.toUpperCase() === cleanCode)) {
+      return { ok: false, error: `School code "${cleanCode}" already exists.` };
+    }
+    const remote = await createSchoolRecord({ code: cleanCode, name: cleanName, city: String(city || '').trim() });
+    const record = remote.ok && remote.school
+      ? remote.school
+      : {
+          id: `school-${cleanCode.toLowerCase()}`,
+          code: cleanCode,
+          name: cleanName,
+          city: String(city || '').trim(),
+          status: 'ACTIVE',
+          created_at: new Date().toISOString()
+        };
+    setSchools((prev) => [...prev, record]);
+    return { ok: true, school: record, localOnly: !remote.ok };
+  };
+
+  const toggleSchoolStatus = async (schoolId) => {
+    const target = schools.find((s) => s.id === schoolId);
+    if (!target) return;
+    const nextStatus = target.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
+    setSchools((prev) => prev.map((s) => (s.id === schoolId ? { ...s, status: nextStatus } : s)));
+    await updateSchoolStatus(schoolId, nextStatus);
+  };
+
+  const importStudents = async (newStudents) => {
+    if (!Array.isArray(newStudents) || !newStudents.length) return { ok: false, count: 0 };
+    setStudents((prev) => {
+      const byId = new Map(prev.map((s) => [s.id, s]));
+      newStudents.forEach((s) => byId.set(s.id, { ...byId.get(s.id), ...s }));
+      return Array.from(byId.values());
+    });
+    const remote = await bulkUpsertStudents(newStudents, activeSchoolId);
+    return { ok: true, count: newStudents.length, synced: Boolean(remote.ok) };
+  };
   const [storageError, setStorageError] = useState(null);
   const [tabHidden, setTabHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
 
@@ -355,7 +450,7 @@ export function FleetProvider({ children }) {
             currentLng: snappedLng,
             heading,
             currentSpeed: speedKmh
-          });
+          }, activeSchoolId);
         }
       },
       (err) => {
@@ -510,7 +605,7 @@ export function FleetProvider({ children }) {
 
   // Realtime sync with Supabase (hydrates live state & listens for updates from other phones)
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || !isAuthenticated) return;
     let active = true;
 
     fetchLiveSnapshot().then((snap) => {
@@ -590,7 +685,7 @@ export function FleetProvider({ children }) {
       active = false;
       unsubscribe();
     };
-  }, []);
+  }, [isAuthenticated, user?.id]);
 
   // Mark Student as Boarded / Absent (Used by Teacher)
   const toggleStudentBoarding = (studentId, status) => {
@@ -598,7 +693,7 @@ export function FleetProvider({ children }) {
       status === 'BOARDED'
         ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         : null;
-    syncStudentBoarding(studentId, status, boardedAt);
+    syncStudentBoarding(studentId, status, boardedAt, activeSchoolId);
     setStudents((prev) => {
       const target = prev.find((s) => s.id === studentId);
       if (target && status === 'BOARDED') {
@@ -771,7 +866,13 @@ export function FleetProvider({ children }) {
 
   const fleetValue = useMemo(
     () => ({
-      school: MOCK_SCHOOL,
+      school: activeSchool,
+      schools,
+      activeSchoolId,
+      setActiveSchoolId,
+      addSchool,
+      toggleSchoolStatus,
+      importStudents,
       currentRole,
       setCurrentRole,
       activeShift,
@@ -803,6 +904,9 @@ export function FleetProvider({ children }) {
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
+      activeSchool,
+      schools,
+      activeSchoolId,
       currentRole,
       activeShift,
       deviceMode,

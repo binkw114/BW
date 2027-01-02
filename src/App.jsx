@@ -15,6 +15,7 @@ const AttendantMessagesView = lazy(() => import('./views/teacher/AttendantMessag
 const AdminSettingsView = lazy(() => import('./views/admin/AdminSettingsView'));
 const SettingsView = lazy(() => import('./components/common/WorkspaceUI').then((m) => ({ default: m.SettingsView })));
 const LoginGate = lazy(() => import('./components/auth/LoginGate'));
+const SuperAdminView = lazy(() => import('./views/superadmin/SuperAdminView'));
 
 export function parseHashPage(hash) {
   const clean = String(hash || '').replace(/^#\/?/, '').trim().toLowerCase();
@@ -28,16 +29,20 @@ const RouteFallback = () => (
 );
 
 function AppContent() {
-  const { currentRole, isAuthenticated, authLoading } = useFleet();
+  const { currentRole, setCurrentRole, isAuthenticated, authLoading } = useFleet();
   const [navigation, setNavigation] = useState(() => ({
     role: currentRole,
     page: typeof window !== 'undefined' ? parseHashPage(window.location.hash) : 'overview'
   }));
   const page = navigation.role === currentRole ? navigation.page : 'overview';
 
-  const navigate = (next) => {
+  const navigate = (next, roleOverride) => {
     const target = parseHashPage(next);
-    setNavigation({ role: currentRole, page: target });
+    const nextRole = roleOverride || currentRole;
+    if (roleOverride && roleOverride !== currentRole) {
+      setCurrentRole(roleOverride);
+    }
+    setNavigation({ role: nextRole, page: target });
     if (typeof window !== 'undefined' && parseHashPage(window.location.hash) !== target) {
       window.location.hash = `#/${target}`;
     }
@@ -80,6 +85,8 @@ function AppContent() {
             ) : (
               <div className="clay-main-container"><SettingsView /></div>
             )
+          ) : currentRole === 'super_admin' ? (
+            <SuperAdminView onNavigate={navigate} />
           ) : page === 'overview' && currentRole !== 'simulator' ? (
             <HomeView onNavigate={navigate} />
           ) : currentRole === 'admin' ? (
