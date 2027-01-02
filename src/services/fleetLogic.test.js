@@ -12,7 +12,8 @@ import {
   getShiftStops,
   applyRescueBusTakeover
 } from '../contexts/FleetContext';
-import { normalizeLoginEmail } from './buswinkApi';
+import { normalizeLoginEmail, getOfflineQueue, enqueueOfflineWrite, clearOfflineQueue } from './buswinkApi';
+import { parseHashPage } from '../App';
 
 describe('motionEngine geospatial helpers', () => {
   it('calculates haversine distance accurately', () => {
@@ -107,5 +108,31 @@ describe('fleet state transitions', () => {
     expect(hitAgain2).toEqual({ hits: 2, shouldFire: true });
 
     expect(evaluateProximityAlert(0.2, 2, true)).toEqual({ hits: 2, shouldFire: false });
+  });
+
+  it('parses URL hash routes safely and rejects invalid paths', () => {
+    expect(parseHashPage('#/tracking')).toBe('tracking');
+    expect(parseHashPage('#settings')).toBe('settings');
+    expect(parseHashPage('')).toBe('overview');
+    expect(parseHashPage('#/../../evil')).toBe('overview');
+  });
+
+  it('deduplicates queued boarding writes per student and clears cleanly', () => {
+    const store = {};
+    globalThis.localStorage = {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: (k) => { delete store[k]; }
+    };
+    clearOfflineQueue();
+    enqueueOfflineWrite({ type: 'boarding', studentCode: 'stu-001', status: 'BOARDED' });
+    enqueueOfflineWrite({ type: 'boarding', studentCode: 'stu-001', status: 'ABSENT' });
+    enqueueOfflineWrite({ type: 'broadcast', busCode: 'bus-04', messageText: 'Delayed 5 min' });
+
+    const q = getOfflineQueue();
+    expect(q).toHaveLength(2);
+    expect(q.find((i) => i.type === 'boarding').status).toBe('ABSENT');
+    clearOfflineQueue();
+    expect(getOfflineQueue()).toHaveLength(0);
   });
 });

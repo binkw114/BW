@@ -16,6 +16,11 @@ const AdminSettingsView = lazy(() => import('./views/admin/AdminSettingsView'));
 const SettingsView = lazy(() => import('./components/common/WorkspaceUI').then((m) => ({ default: m.SettingsView })));
 const LoginGate = lazy(() => import('./components/auth/LoginGate'));
 
+export function parseHashPage(hash) {
+  const clean = String(hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+  return /^[a-z0-9_-]{1,32}$/.test(clean) ? clean : 'overview';
+}
+
 const RouteFallback = () => (
   <div style={{ padding: '48px 20px', textAlign: 'center', color: '#64748b', fontSize: '13px', fontWeight: 500 }}>
     Loading…
@@ -24,9 +29,28 @@ const RouteFallback = () => (
 
 function AppContent() {
   const { currentRole, isAuthenticated, authLoading } = useFleet();
-  const [navigation, setNavigation] = useState({ role: currentRole, page: 'overview' });
+  const [navigation, setNavigation] = useState(() => ({
+    role: currentRole,
+    page: typeof window !== 'undefined' ? parseHashPage(window.location.hash) : 'overview'
+  }));
   const page = navigation.role === currentRole ? navigation.page : 'overview';
-  const navigate = (next) => setNavigation({ role: currentRole, page: next });
+
+  const navigate = (next) => {
+    const target = parseHashPage(next);
+    setNavigation({ role: currentRole, page: target });
+    if (typeof window !== 'undefined' && parseHashPage(window.location.hash) !== target) {
+      window.location.hash = `#/${target}`;
+    }
+  };
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setNavigation({ role: currentRole, page: parseHashPage(window.location.hash) });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [currentRole]);
+
   useEffect(() => {
     window.scrollTo(0, 0);
     document.getElementById('main-content')?.focus({ preventScroll: true });

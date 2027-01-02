@@ -143,11 +143,93 @@ export async function fetchLiveSnapshot() {
   }
 }
 
+const OFFLINE_QUEUE_KEY = 'buswink_offline_queue_v1';
+
+// shortcut: localStorage-backed offline queue handles typical school-bus dead zones (<100 writes); upgrade to IndexedDB if storing large offline payloads
+export function getOfflineQueue() {
+  if (typeof localStorage === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOfflineQueue(items) {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(items));
+  } catch { /* storage full */ }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('buswink-queue-change', { detail: { count: items.length } }));
+  }
+}
+
+export function enqueueOfflineWrite(item) {
+  const queue = getOfflineQueue();
+  const next =
+    item.type === 'boarding'
+      ? [...queue.filter((q) => !(q.type === 'boarding' && q.studentCode === item.studentCode)), item]
+      : [...queue, item];
+  saveOfflineQueue(next);
+  return next.length;
+}
+
+export function clearOfflineQueue() {
+  saveOfflineQueue([]);
+}
+
+export async function flushOfflineQueue() {
+  const queue = getOfflineQueue();
+  if (!queue.length || !supabase) return { flushed: 0, remaining: queue.length };
+  const remaining = [];
+  let flushed = 0;
+  for (const item of queue) {
+    let ok = false;
+    try {
+      if (item.type === 'boarding') {
+        const { error } = await supabase
+          .from('bw_students')
+          .upsert(
+            {
+              student_code: item.studentCode,
+              status: item.status,
+              boarded_at: item.boardedAt || null,
+              updated_at: item.updatedAt || new Date().toISOString()
+            },
+            { onConflict: 'student_code' }
+          );
+        ok = !error;
+      } else if (item.type === 'broadcast') {
+        const { error } = await supabase.from('bw_broadcasts').insert({
+          bus_code: item.busCode,
+          sender_name: item.senderName,
+          message: item.messageText
+        });
+        ok = !error;
+      }
+    } catch {
+      ok = false;
+    }
+    if (ok) flushed++;
+    else remaining.push(item);
+  }
+  saveOfflineQueue(remaining);
+  return { flushed, remaining: remaining.length };
+}
+
 /**
  * Persist a student's boarding status (BOARDED / ABSENT / PENDING) so other phones sync live.
  */
 export async function syncStudentBoarding(studentCode, status, boardedAt) {
   if (!supabase) return { ok: false, skipped: true };
+  const updatedAt = new Date().toISOString();
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    enqueueOfflineWrite({ type: 'boarding', studentCode, status, boardedAt: boardedAt || null, updatedAt });
+    return { ok: false, queued: true };
+  }
   try {
     const { error } = await supabase
       .from('bw_students')
@@ -156,18 +238,20 @@ export async function syncStudentBoarding(studentCode, status, boardedAt) {
           student_code: studentCode,
           status,
           boarded_at: boardedAt || null,
-          updated_at: new Date().toISOString()
+          updated_at: updatedAt
         },
         { onConflict: 'student_code' }
       );
     if (error) {
       console.warn('[BusWink] syncStudentBoarding failed:', error.message);
-      return { ok: false, error: error.message };
+      enqueueOfflineWrite({ type: 'boarding', studentCode, status, boardedAt: boardedAt || null, updatedAt });
+      return { ok: false, queued: true, error: error.message };
     }
     return { ok: true };
   } catch (err) {
     console.warn('[BusWink] syncStudentBoarding error:', err?.message);
-    return { ok: false, error: err?.message || 'Network error' };
+    enqueueOfflineWrite({ type: 'boarding', studentCode, status, boardedAt: boardedAt || null, updatedAt });
+    return { ok: false, queued: true, error: err?.message || 'Network error' };
   }
 }
 
@@ -207,6 +291,10 @@ export async function syncBusTelemetry(busCode, payload) {
  */
 export async function sendRouteBroadcast(busCode, senderName, messageText) {
   if (!supabase) return { ok: false, skipped: true };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    enqueueOfflineWrite({ type: 'broadcast', busCode, senderName, messageText });
+    return { ok: false, queued: true };
+  }
   try {
     const { error } = await supabase.from('bw_broadcasts').insert({
       bus_code: busCode,
@@ -215,12 +303,14 @@ export async function sendRouteBroadcast(busCode, senderName, messageText) {
     });
     if (error) {
       console.warn('[BusWink] sendRouteBroadcast failed:', error.message);
-      return { ok: false, error: error.message };
+      enqueueOfflineWrite({ type: 'broadcast', busCode, senderName, messageText });
+      return { ok: false, queued: true, error: error.message };
     }
     return { ok: true };
   } catch (err) {
     console.warn('[BusWink] sendRouteBroadcast error:', err?.message);
-    return { ok: false, error: err?.message || 'Network error' };
+    enqueueOfflineWrite({ type: 'broadcast', busCode, senderName, messageText });
+    return { ok: false, queued: true, error: err?.message || 'Network error' };
   }
 }
 

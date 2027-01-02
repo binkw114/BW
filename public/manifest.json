@@ -1,0 +1,25 @@
+{
+  "name": "BusWink° School Transit",
+  "short_name": "BusWink°",
+  "description": "Live school bus tracking, student boarding attendance, and fleet operations.",
+  "start_url": "/#/overview",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#050711",
+  "background_color": "#050711",
+  "icons": [
+    {
+      "src": "/buswink-logo-dark.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/buswink-logo-light.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

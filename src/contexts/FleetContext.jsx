@@ -25,7 +25,8 @@ import {
   signOutSchoolAccount,
   getCurrentAuthSession,
   onAuthChange,
-  sendBackgroundNotification
+  sendBackgroundNotification,
+  clearOfflineQueue
 } from '../services/buswinkApi';
 
 export const MAX_NOTIFICATIONS = 50;
@@ -172,6 +173,7 @@ export function FleetProvider({ children }) {
     stopLiveGps();
     setUser(null);
     signOutSchoolAccount();
+    clearOfflineQueue();
     try {
       localStorage.removeItem('hopon_auth_user');
       localStorage.removeItem('hopon_students_data');
