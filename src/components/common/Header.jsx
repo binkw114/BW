@@ -31,7 +31,9 @@ export default function Header({ page, onNavigate }) {
     activeShift,
     toggleShift,
     fleetMeta,
-    liveBusCount
+    liveBusCount,
+    user,
+    logout
   } = useFleet();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -173,9 +175,10 @@ export default function Header({ page, onNavigate }) {
           </button>
         </div>
 
-        {/* 1. Workspace Switcher */}
+        {/* 1. Workspace Switcher (DEV-only so production users cannot escalate roles) */}
+        {import.meta.env.DEV && (
         <div className="drawer-section">
-          <span className="drawer-section-label">Workspaces</span>
+          <span className="drawer-section-label">Workspaces (Dev)</span>
           <div className="drawer-workspaces-grid">
             <button
               type="button"
@@ -254,6 +257,7 @@ export default function Header({ page, onNavigate }) {
             </button>
           </div>
         </div>
+        )}
 
         {/* 2. Shift Schedule Switcher */}
         <div className="drawer-section">
@@ -301,8 +305,29 @@ export default function Header({ page, onNavigate }) {
             </span>
           </div>
           <small style={{ display: 'block', fontSize: '11px', color: '#8E8E8A', marginTop: '4px' }}>
-            DPS Dwarka Fleet Control v2.4 · BusWink° Protocol
+            {user?.name ? `${user.name} · ` : ''}DPS Dwarka Fleet Control v2.4 · BusWink°
           </small>
+          <button
+            type="button"
+            onClick={() => {
+              setDrawerOpen(false);
+              logout();
+            }}
+            style={{
+              marginTop: '10px',
+              width: '100%',
+              padding: '9px 12px',
+              borderRadius: '10px',
+              border: '1px solid #FECACA',
+              background: '#FEF2F2',
+              color: '#991B1B',
+              fontSize: '12px',
+              fontWeight: 700,
+              cursor: 'pointer'
+            }}
+          >
+            Sign Out &amp; Clear Device Data
+          </button>
         </div>
       </aside>
 

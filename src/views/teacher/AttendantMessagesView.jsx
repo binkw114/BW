@@ -11,6 +11,7 @@ import {
   Check
 } from 'lucide-react';
 import { useFleet } from '../../contexts/FleetContext';
+import { sendRouteBroadcast } from '../../services/buswinkApi';
 
 export default function AttendantMessagesView({ onNavigate }) {
   const { fleetMeta, students: allStudents } = useFleet();
@@ -45,11 +46,14 @@ export default function AttendantMessagesView({ onNavigate }) {
     e?.preventDefault();
     if (!message.trim()) return;
 
+    const cleanText = message.trim();
+    sendRouteBroadcast(bus.id, 'Rajesh Kumar', cleanText);
+
     setBroadcastLog([
       {
         id: Date.now(),
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        text: message.trim(),
+        text: cleanText,
         recipients: students.length || 28
       },
       ...broadcastLog

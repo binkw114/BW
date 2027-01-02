@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Modal } from '../../components/common/WorkspaceUI';
 import LiveMap from '../../components/map/LiveMap';
+import { sendRouteBroadcast } from '../../services/buswinkApi';
 import {
   LedDotNumber,
   SwipeActionPill,
@@ -36,7 +37,11 @@ export default function TeacherView({ page, onNavigate }) {
     fleet,
     breakdownActive,
     triggerBreakdownSOS,
-    rescueBusAssigned
+    rescueBusAssigned,
+    liveGpsActive,
+    gpsError,
+    startLiveGps,
+    stopLiveGps
   } = useTelemetry();
 
   const [tripActive, setTripActive] = useState(false);
@@ -81,6 +86,7 @@ export default function TeacherView({ page, onNavigate }) {
 
   const handleStartTrip = () => setTripActive(true);
   const handleEndTrip = () => {
+    stopLiveGps();
     setTripActive(false);
     setTripEndedToast(true);
     setTimeout(() => setTripEndedToast(false), 4000);
@@ -89,6 +95,7 @@ export default function TeacherView({ page, onNavigate }) {
   const handleBroadcast = (e) => {
     e.preventDefault();
     if (!broadcastMsg.trim()) return;
+    sendRouteBroadcast(bus.id, bus.assignedTeacher || 'Bus Attendant', broadcastMsg.trim());
     setBroadcastSuccess(true);
     setTimeout(() => {
       setBroadcastSuccess(false);
@@ -254,12 +261,34 @@ export default function TeacherView({ page, onNavigate }) {
         <div className="attendant-map-floating-top-hud">
           <div className="attendant-hud-route-pill">
             <span className="map-live-pulse-dot" />
-            <span>{bus.busNumber} · Route 4 Live</span>
+            <span>{bus.busNumber} · {liveGpsActive ? 'GPS Live' : 'Route 4 Sim'}</span>
           </div>
-          <div className="attendant-hud-speed-pill">
-            <span>{bus.currentSpeed} km/h</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              onClick={() => (liveGpsActive ? stopLiveGps() : startLiveGps(bus.id))}
+              className="attendant-hud-speed-pill"
+              style={{
+                border: 'none',
+                cursor: 'pointer',
+                background: liveGpsActive ? '#10B981' : 'rgba(17,17,17,0.88)',
+                color: '#FFFFFF',
+                fontWeight: 700
+              }}
+              title="Broadcast real phone GPS coordinates to parents every 5s"
+            >
+              {liveGpsActive ? 'Stop GPS' : 'Go Live GPS'}
+            </button>
+            <div className="attendant-hud-speed-pill">
+              <span>{bus.currentSpeed} km/h</span>
+            </div>
           </div>
         </div>
+        {gpsError && (
+          <div style={{ position: 'absolute', top: '54px', left: '12px', right: '12px', zIndex: 25, background: '#FEF2F2', color: '#991B1B', border: '1px solid #FECACA', borderRadius: '10px', padding: '8px 12px', fontSize: '12px', fontWeight: 600 }}>
+            GPS unavailable: {gpsError}
+          </div>
+        )}
 
         <div className="attendant-map-floating-bottom-hud">
           <div className="attendant-hud-nextstop" style={{ background: 'rgba(17,17,17,0.92)', color: '#FFFFFF', borderRadius: '9999px' }}>

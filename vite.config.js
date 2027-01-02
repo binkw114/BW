@@ -8,5 +8,16 @@ export default defineConfig({
     port: 3000,
     host: true,
     open: false
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom'],
+          'vendor-map': ['leaflet', 'react-leaflet'],
+          'vendor-supabase': ['@supabase/supabase-js']
+        }
+      }
+    }
   }
 });

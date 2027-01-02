@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useFleet, useTelemetry } from '../../contexts/FleetContext';
 import { calculateDistance } from '../../services/motionEngine';
+import { requestNotificationPermission } from '../../services/buswinkApi';
 import {
   RadialTickGauge,
   DotMatrixProgress,
@@ -301,7 +302,13 @@ export default function HomeView({ onNavigate }) {
               </div>
               <TallySwitch
                 checked={alertActive}
-                onChange={() => setAlertActive((v) => !v)}
+                onChange={() => {
+                  setAlertActive((prev) => {
+                    const next = !prev;
+                    if (next) requestNotificationPermission();
+                    return next;
+                  });
+                }}
                 label="Toggle 500m arrival alert"
                 surface="light"
               />

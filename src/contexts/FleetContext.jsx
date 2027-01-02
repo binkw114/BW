@@ -11,9 +11,67 @@ import {
   calculateDistance,
   calculateBearing,
   lerp,
-  lerpAngle
+  lerpAngle,
+  snapToPolyline
 } from '../services/motionEngine';
 import confetti from 'canvas-confetti';
+import {
+  isSupabaseConfigured,
+  fetchLiveSnapshot,
+  syncStudentBoarding,
+  syncBusTelemetry,
+  subscribeToLiveUpdates,
+  signInWithSchoolAccount,
+  signOutSchoolAccount,
+  getCurrentAuthSession,
+  onAuthChange,
+  sendBackgroundNotification
+} from '../services/buswinkApi';
+
+export const MAX_NOTIFICATIONS = 50;
+export const GPS_SYNC_INTERVAL_MS = 5000;
+
+export function evaluateProximityAlert(distKm, consecutiveHits, alreadyFired, radiusKm = 0.5) {
+  if (alreadyFired) return { hits: consecutiveHits, shouldFire: false };
+  if (distKm <= radiusKm) {
+    const hits = consecutiveHits + 1;
+    return { hits, shouldFire: hits >= 2 };
+  }
+  return { hits: 0, shouldFire: false };
+}
+
+export function applyStudentBoarding(students, studentId, status, boardedAt) {
+  return students.map((s) =>
+    s.id === studentId ? { ...s, status, boardedAt: status === 'BOARDED' ? boardedAt : null } : s
+  );
+}
+
+export function getShiftStops(baseStops, shift) {
+  if (shift === 'afternoon') {
+    return [...baseStops].reverse().map((s, idx) => ({ ...s, sequence: idx + 1 }));
+  }
+  return [...baseStops];
+}
+
+export function applyRescueBusTakeover(fleet) {
+  const brokenBus = fleet.find((bus) => bus.id === 'bus-04');
+  return fleet.map((b) => {
+    if (b.id === 'bus-22') {
+      return {
+        ...b,
+        status: 'LIVE',
+        routeName: 'Route 4 (Takeover from Bus 04)',
+        currentSpeed: 35,
+        currentLat: brokenBus?.currentLat ?? b.currentLat,
+        currentLng: brokenBus?.currentLng ?? b.currentLng
+      };
+    }
+    if (b.id === 'bus-04') {
+      return { ...b, status: 'RESCUED_TRANSFERRED' };
+    }
+    return b;
+  });
+}
 
 const FleetContext = createContext(null);
 const TelemetryContext = createContext(null);
@@ -33,13 +91,17 @@ export function FleetProvider({ children }) {
     window.addEventListener('hopon-preferences', syncPreferences);
     return () => window.removeEventListener('hopon-preferences', syncPreferences);
   }, []);
-  // Auth Session State with LocalStorage Persistence
+  // Auth Session State: production + Supabase requires real login; dev keeps demo fallback
+  const demoFallbackUser = import.meta.env.DEV || !isSupabaseConfigured
+    ? { name: 'Rajesh Sharma', role: 'parent', studentName: 'Aarav Sharma', assignedBus: 'Bus 04' }
+    : null;
+
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('hopon_auth_user');
-      return saved ? JSON.parse(saved) : { name: 'Rajesh Sharma', role: 'parent', studentName: 'Aarav Sharma', assignedBus: 'Bus 04' };
+      return saved ? JSON.parse(saved) : demoFallbackUser;
     } catch {
-      return { name: 'Rajesh Sharma', role: 'parent', studentName: 'Aarav Sharma', assignedBus: 'Bus 04' };
+      return demoFallbackUser;
     }
   });
 
@@ -51,11 +113,39 @@ export function FleetProvider({ children }) {
         const u = JSON.parse(saved);
         return u.role || 'parent';
       }
-      return 'parent';
+      return demoFallbackUser?.role || 'parent';
     } catch {
       return 'parent';
     }
   });
+
+  const [authLoading, setAuthLoading] = useState(() => !import.meta.env.DEV && isSupabaseConfigured);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+    getCurrentAuthSession().then((profile) => {
+      if (!active) return;
+      if (profile) {
+        setUser(profile);
+        setCurrentRole(profile.role);
+      }
+      setAuthLoading(false);
+    });
+    const unsub = onAuthChange((profile) => {
+      if (!active) return;
+      if (profile) {
+        setUser(profile);
+        setCurrentRole(profile.role);
+      } else if (!import.meta.env.DEV) {
+        setUser(null);
+      }
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
 
   const isAuthenticated = !!user;
 
@@ -69,10 +159,24 @@ export function FleetProvider({ children }) {
     }
   };
 
+  const signIn = async (identifier, password) => {
+    const res = await signInWithSchoolAccount(identifier, password);
+    if (res.ok && res.user) {
+      setUser(res.user);
+      setCurrentRole(res.user.role);
+    }
+    return res;
+  };
+
   const logout = () => {
+    stopLiveGps();
     setUser(null);
+    signOutSchoolAccount();
     try {
       localStorage.removeItem('hopon_auth_user');
+      localStorage.removeItem('hopon_students_data');
+      localStorage.removeItem('hopon_staff_data');
+      localStorage.removeItem('hopon_preferences');
     } catch (e) {
       console.error(e);
     }
@@ -112,6 +216,16 @@ export function FleetProvider({ children }) {
       setStorageError('Browser storage is full or restricted — attendance updates may not survive a reload.');
     }
   }, [students]);
+
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === 'hopon_students_data' && e.newValue) {
+        try { setStudents(JSON.parse(e.newValue)); } catch { /* ignore malformed storage */ }
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const [staff, setStaff] = useState(() => {
     try {
@@ -171,22 +285,96 @@ export function FleetProvider({ children }) {
       type: "info"
     }
   ]);
+  const pushNotification = (notif) =>
+    setNotifications((prev) => [notif, ...prev].slice(0, MAX_NOTIFICATIONS));
   const [proximityAlertFired, setProximityAlertFired] = useState(false);
+  const [liveGpsActive, setLiveGpsActive] = useState(false);
+  const [gpsError, setGpsError] = useState(null);
+  const [remoteGpsActive, setRemoteGpsActive] = useState(false);
 
-  // Motion heading & single reusable AudioContext ref (prevents browser AudioContext cap leak)
+  // Motion heading, geolocation watch, 2-ping geofence counter, and reusable AudioContext ref
   const headingRef = useRef(0);
   const audioCtxRef = useRef(null);
+  const gpsWatchIdRef = useRef(null);
+  const lastGpsPublishRef = useRef(0);
+  const proximityHitsRef = useRef(0);
+
+  const stopLiveGps = () => {
+    if (gpsWatchIdRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+      navigator.geolocation.clearWatch(gpsWatchIdRef.current);
+      gpsWatchIdRef.current = null;
+    }
+    setLiveGpsActive(false);
+  };
+
+  const startLiveGps = (busId = 'bus-04') => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsError('Geolocation is not supported on this device/browser.');
+      return;
+    }
+    stopLiveGps();
+    setGpsError(null);
+    setLiveGpsActive(true);
+    gpsWatchIdRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        const rawLat = pos.coords.latitude;
+        const rawLng = pos.coords.longitude;
+        const [snappedLat, snappedLng] = snapToPolyline(rawLat, rawLng, ROUTE_4_POLYLINE);
+        const speedKmh = pos.coords.speed != null && pos.coords.speed >= 0
+          ? Math.round(pos.coords.speed * 3.6)
+          : 0;
+        const heading = pos.coords.heading != null && !Number.isNaN(pos.coords.heading)
+          ? Math.round(pos.coords.heading)
+          : Math.round(headingRef.current);
+        headingRef.current = heading;
+
+        setFleet((prevFleet) =>
+          prevFleet.map((bus) =>
+            bus.id === busId
+              ? {
+                  ...bus,
+                  status: 'LIVE',
+                  currentLat: snappedLat,
+                  currentLng: snappedLng,
+                  heading,
+                  currentSpeed: speedKmh,
+                  lastPing: 'Live GPS'
+                }
+              : bus
+          )
+        );
+
+        const now = Date.now();
+        if (now - lastGpsPublishRef.current >= GPS_SYNC_INTERVAL_MS) {
+          lastGpsPublishRef.current = now;
+          syncBusTelemetry(busId, {
+            status: 'LIVE',
+            currentLat: snappedLat,
+            currentLng: snappedLng,
+            heading,
+            currentSpeed: speedKmh
+          });
+        }
+      },
+      (err) => {
+        setGpsError(err?.message || 'Unable to read GPS location.');
+        stopLiveGps();
+      },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+    );
+  };
 
   useEffect(() => {
     return () => {
+      stopLiveGps();
       audioCtxRef.current?.close?.().catch?.(() => {});
       audioCtxRef.current = null;
     };
   }, []);
 
-  // Main Live Bus Simulation Loop along Polyline (paused automatically on hidden tabs)
+  // Main Live Bus Simulation Loop along Polyline (auto-pauses on hidden tabs or real live GPS)
   useEffect(() => {
-    if (!isSimulating || trafficJamActive || breakdownActive || tabHidden) return;
+    if (!isSimulating || trafficJamActive || breakdownActive || tabHidden || liveGpsActive || remoteGpsActive) return;
 
     const interval = setInterval(() => {
       setSimIndex((prevIndex) => {
@@ -229,7 +417,7 @@ export function FleetProvider({ children }) {
     }, 400 / simulationSpeed);
 
     return () => clearInterval(interval);
-  }, [isSimulating, simulationSpeed, trafficJamActive, breakdownActive, rescueBusAssigned, tabHidden]);
+  }, [isSimulating, simulationSpeed, trafficJamActive, breakdownActive, rescueBusAssigned, tabHidden, liveGpsActive, remoteGpsActive]);
 
   // Track which stops the bus has already passed (for trip timeline)
   const [completedStopIds, setCompletedStopIds] = useState([]);
@@ -249,8 +437,10 @@ export function FleetProvider({ children }) {
       childStop.lng
     );
 
-    // Proximity Alert at < 500 meters (0.5 km) with Audio Chime + Haptic Vibration
-    if (distKm <= 0.5 && !proximityAlertFired && preferencesRef.current.arrival) {
+    // 2-ping anti-drift proximity alert at <= 500m with Audio Chime + Background OS Notification
+    const prox = evaluateProximityAlert(distKm, proximityHitsRef.current, proximityAlertFired, 0.5);
+    proximityHitsRef.current = prox.hits;
+    if (prox.shouldFire && preferencesRef.current.arrival) {
       setProximityAlertFired(true);
       const newNotif = {
         id: `notif-${Date.now()}`,
@@ -259,7 +449,8 @@ export function FleetProvider({ children }) {
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         type: "alert"
       };
-      setNotifications((prev) => [newNotif, ...prev]);
+      pushNotification(newNotif);
+      sendBackgroundNotification(newNotif.title, newNotif.message);
 
       // Web Audio API chime using a single reusable AudioContext
       if (navigator.userActivation?.hasBeenActive) {
@@ -315,36 +506,115 @@ export function FleetProvider({ children }) {
     return null;
   })();
 
+  // Realtime sync with Supabase (hydrates live state & listens for updates from other phones)
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+
+    fetchLiveSnapshot().then((snap) => {
+      if (!active || !snap) return;
+      if (snap.students.length) {
+        const byCode = new Map(snap.students.map((row) => [row.student_code, row]));
+        setStudents((prev) =>
+          prev.map((s) => {
+            const live = byCode.get(s.id) || byCode.get(s.accessKey);
+            return live ? { ...s, status: live.status, boardedAt: live.boarded_at } : s;
+          })
+        );
+      }
+      if (snap.buses.length) {
+        const busByCode = new Map(snap.buses.map((row) => [row.bus_code, row]));
+        setFleet((prev) =>
+          prev.map((b) => {
+            const live = busByCode.get(b.id);
+            if (!live || live.current_lat == null || live.current_lng == null) return b;
+            return {
+              ...b,
+              status: live.status || b.status,
+              currentLat: live.current_lat,
+              currentLng: live.current_lng,
+              heading: live.heading ?? b.heading,
+              currentSpeed: live.current_speed ?? b.currentSpeed,
+              lastPing: 'Live sync'
+            };
+          })
+        );
+      }
+    });
+
+    const unsubscribe = subscribeToLiveUpdates({
+      onStudentUpdate: (row) => {
+        setStudents((prev) =>
+          prev.map((s) =>
+            s.id === row.student_code || s.accessKey === row.student_code
+              ? { ...s, status: row.status, boardedAt: row.boarded_at }
+              : s
+          )
+        );
+      },
+      onBusUpdate: (row) => {
+        setRemoteGpsActive(true);
+        setFleet((prev) =>
+          prev.map((b) =>
+            b.id === row.bus_code
+              ? {
+                  ...b,
+                  status: row.status || b.status,
+                  currentLat: row.current_lat ?? b.currentLat,
+                  currentLng: row.current_lng ?? b.currentLng,
+                  heading: row.heading ?? b.heading,
+                  currentSpeed: row.current_speed ?? b.currentSpeed,
+                  lastPing: 'Live sync'
+                }
+              : b
+          )
+        );
+      },
+      onBroadcast: (row) => {
+        pushNotification({
+          id: `bc-${row.id || Date.now()}`,
+          title: `Route Broadcast · ${row.sender_name || 'Attendant'}`,
+          message: row.message,
+          time: new Date(row.created_at || Date.now()).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          type: 'info'
+        });
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
   // Mark Student as Boarded / Absent (Used by Teacher)
   const toggleStudentBoarding = (studentId, status) => {
-    setStudents((prev) =>
-      prev.map((s) => {
-        if (s.id === studentId) {
-          const updated = {
-            ...s,
-            status,
-            boardedAt: status === 'BOARDED' ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null
-          };
-          if (status === 'BOARDED') {
-            if (!preferencesRef.current.motion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({
-              particleCount: 50,
-              spread: 60,
-              origin: { y: 0.7 }
-            });
-            const newNotif = {
-              id: `notif-${Date.now()}`,
-              title: "✅ Child Boarded Safely",
-              message: `${s.name} has boarded Bus 04 at ${s.stopName}.`,
-              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              type: "success"
-            };
-            if (preferencesRef.current.boarding) setNotifications((prevNotifs) => [newNotif, ...prevNotifs]);
-          }
-          return updated;
+    const boardedAt =
+      status === 'BOARDED'
+        ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : null;
+    syncStudentBoarding(studentId, status, boardedAt);
+    setStudents((prev) => {
+      const target = prev.find((s) => s.id === studentId);
+      if (target && status === 'BOARDED') {
+        if (!preferencesRef.current.motion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
         }
-        return s;
-      })
-    );
+        if (preferencesRef.current.boarding) {
+          pushNotification({
+            id: `notif-${Date.now()}`,
+            title: "✅ Child Boarded Safely",
+            message: `${target.name} has boarded Bus 04 at ${target.stopName}.`,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            type: "success"
+          });
+        }
+      }
+      return applyStudentBoarding(prev, studentId, status, boardedAt);
+    });
   };
 
   // Invert Stop Sequence for Afternoon Shift (supports both explicit shift arg and toggle)
@@ -356,11 +626,7 @@ export function FleetProvider({ children }) {
         ? 'afternoon'
         : 'morning';
     setActiveShift(next);
-    if (next === 'afternoon') {
-      setStops([...MOCK_STOPS].reverse().map((s, idx) => ({ ...s, sequence: idx + 1 })));
-    } else {
-      setStops([...MOCK_STOPS]);
-    }
+    setStops(getShiftStops(MOCK_STOPS, next));
   };
 
   // Trigger Traffic Jam Simulation
@@ -375,16 +641,13 @@ export function FleetProvider({ children }) {
         )
       );
       if (next) {
-        setNotifications((prevNotifs) => [
-          {
-            id: `notif-${Date.now()}`,
-            title: "⚠️ Traffic Slowdown Alert",
-            message: "Bus 04 is currently delayed in traffic near Sector 45 bottleneck (Speed: 0 km/h).",
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            type: "warning"
-          },
-          ...prevNotifs
-        ]);
+        pushNotification({
+          id: `notif-${Date.now()}`,
+          title: "⚠️ Traffic Slowdown Alert",
+          message: "Bus 04 is currently delayed in traffic near Sector 45 bottleneck (Speed: 0 km/h).",
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          type: "warning"
+        });
       }
       return next;
     });
@@ -400,51 +663,27 @@ export function FleetProvider({ children }) {
           : b
       )
     );
-    setNotifications((prevNotifs) => [
-      {
-        id: `notif-${Date.now()}`,
-        title: "🚨 SOS Breakdown Alert",
-        message: "Bus 04 reported a mechanical flat tyre near Royal Palms. Standby Rescue Bus being notified.",
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        type: "danger"
-      },
-      ...prevNotifs
-    ]);
+    pushNotification({
+      id: `notif-${Date.now()}`,
+      title: "🚨 SOS Breakdown Alert",
+      message: "Bus 04 reported a mechanical flat tyre near Royal Palms. Standby Rescue Bus being notified.",
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      type: "danger"
+    });
   };
 
   // Admin Dispatches Rescue Bus 22
   const reassignToRescueBus = () => {
     setRescueBusAssigned(true);
     setBreakdownActive(false);
-    setFleet((prevFleet) => {
-      const brokenBus = prevFleet.find((bus) => bus.id === 'bus-04');
-      return prevFleet.map((b) => {
-        if (b.id === 'bus-22') {
-          return {
-            ...b,
-            status: 'LIVE',
-            routeName: 'Route 4 (Takeover from Bus 04)',
-            currentSpeed: 35,
-            currentLat: brokenBus?.currentLat ?? b.currentLat,
-            currentLng: brokenBus?.currentLng ?? b.currentLng
-          };
-        }
-        if (b.id === 'bus-04') {
-          return { ...b, status: 'RESCUED_TRANSFERRED' };
-        }
-        return b;
-      });
+    setFleet(applyRescueBusTakeover);
+    pushNotification({
+      id: `notif-${Date.now()}`,
+      title: "🚌 Rescue Bus 22 Dispatched!",
+      message: "Admin has reassigned your route to Rescue Bus 22. Your live tracking is now active.",
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      type: "info"
     });
-    setNotifications((prevNotifs) => [
-      {
-        id: `notif-${Date.now()}`,
-        title: "🚌 Rescue Bus 22 Dispatched!",
-        message: "Admin has reassigned your route to Rescue Bus 22. Your live tracking is now active.",
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        type: "info"
-      },
-      ...prevNotifs
-    ]);
   };
 
   // Reassign teacher/attendant or substitute to a bus
@@ -490,16 +729,13 @@ export function FleetProvider({ children }) {
     );
 
     // 3. Add administrative notification
-    setNotifications((prevNotifs) => [
-      {
-        id: `notif-${Date.now()}`,
-        title: `Staff Assigned: ${staffMember.name}`,
-        message: `${staffMember.name} has been assigned as ${staffMember.role.toLowerCase()} on ${busName}.`,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        type: "info"
-      },
-      ...prevNotifs
-    ]);
+    pushNotification({
+      id: `notif-${Date.now()}`,
+      title: `Staff Assigned: ${staffMember.name}`,
+      message: `${staffMember.name} has been assigned as ${staffMember.role.toLowerCase()} on ${busName}.`,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      type: "info"
+    });
   };
 
   const dismissNotification = (notifId) => {
@@ -555,7 +791,9 @@ export function FleetProvider({ children }) {
       completedStopIds,
       user,
       isAuthenticated,
+      authLoading,
       login,
+      signIn,
       logout,
       resetDemoData,
       storageError,
@@ -576,6 +814,7 @@ export function FleetProvider({ children }) {
       completedStopIds,
       user,
       isAuthenticated,
+      authLoading,
       storageError
     ]
   );
@@ -593,7 +832,12 @@ export function FleetProvider({ children }) {
       breakdownActive,
       triggerBreakdownSOS,
       rescueBusAssigned,
-      reassignToRescueBus
+      reassignToRescueBus,
+      liveGpsActive,
+      remoteGpsActive,
+      gpsError,
+      startLiveGps,
+      stopLiveGps
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -603,7 +847,10 @@ export function FleetProvider({ children }) {
       simulationSpeed,
       trafficJamActive,
       breakdownActive,
-      rescueBusAssigned
+      rescueBusAssigned,
+      liveGpsActive,
+      remoteGpsActive,
+      gpsError
     ]
   );
 
